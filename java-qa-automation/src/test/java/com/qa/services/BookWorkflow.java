@@ -14,8 +14,7 @@ public final class BookWorkflow {
     }
 
     public BookResponse createValidBook(BookRequest input) {
-        return client
-                .createBook(input)
+        return client.createBook(input)
                 .then()
                 .spec(ResponseSpecs.json(201))
                 .extract()
@@ -23,11 +22,6 @@ public final class BookWorkflow {
     }
 
     public BookResponse retrieve(long id) {
-        return client
-                .getBook(id)
-                .then()
-                .spec(ResponseSpecs.json(200))
-                .extract()
-                .as(BookResponse.class);
+        return client.getBook(id).then().spec(ResponseSpecs.json(200)).extract().as(BookResponse.class);
     }
 }

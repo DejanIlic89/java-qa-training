@@ -14,10 +14,6 @@ public class BookHooks {
     @After
     public void cleanup() {
         if (context.created != null)
-            context.app.books()
-                    .deleteBook(context.created.id())
-                    .then()
-                    .statusCode(204);
+            context.app.books().deleteBook(context.created.id()).then().statusCode(204);
     }
-
 }

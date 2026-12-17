@@ -1,11 +1,11 @@
 package com.qa.clients;
 
+import static io.restassured.RestAssured.given;
+
 import com.qa.models.request.BookRequest;
 import com.qa.specifications.RequestSpecFactory;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
-
-import static io.restassured.RestAssured.given;
 
 public final class BookClient {
 
@@ -16,30 +16,21 @@ public final class BookClient {
     }
 
     public Response getBooks() {
-        return given()
-                .spec(factory.create())
-                .get("/books");
+        return given().spec(factory.create()).get("/books");
     }
 
     public Response getBook(long id) {
-        return given()
-                .spec(factory.create())
-                .pathParam("id", id)
-                .get("/books/{id}");
+        return given().spec(factory.create()).pathParam("id", id).get("/books/{id}");
     }
 
     public Response createBook(BookRequest book) {
-        return given()
-                .spec(factory.create())
+        return given().spec(factory.create())
                 .contentType(ContentType.JSON)
                 .body(book)
                 .post("/books");
     }
 
     public Response deleteBook(long id) {
-        return given()
-                .spec(factory.create())
-                .pathParam("id", id)
-                .delete("/books/{id}");
+        return given().spec(factory.create()).pathParam("id", id).delete("/books/{id}");
     }
 }

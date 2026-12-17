@@ -1,10 +1,10 @@
 package com.qa.steps;
 
+import static org.testng.Assert.assertEquals;
+
 import com.qa.assertions.BookAssertions;
 import com.qa.context.ScenarioContext;
 import io.cucumber.java.en.Then;
-
-import static org.testng.Assert.assertEquals;
 
 public class BookAssertionSteps {
 
@@ -20,5 +20,4 @@ public class BookAssertionSteps {
         assertEquals(read.id(), context.created.id());
         BookAssertions.matches(read, context.request);
     }
-
 }

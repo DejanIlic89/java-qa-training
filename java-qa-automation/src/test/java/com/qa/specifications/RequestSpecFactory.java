@@ -22,9 +22,11 @@ public final class RequestSpecFactory {
                 .setBaseUri(config.baseUrl())
                 .setAccept(ContentType.JSON)
                 .setConfig(RestAssuredConfig.config()
-                        .objectMapperConfig(ObjectMapperConfig.objectMapperConfig().defaultObjectMapperType(ObjectMapperType.JACKSON_2))
-                        .httpClient(HttpClientConfig.httpClientConfig().setParam("http.connection.timeout",
-                                        config.connectionTimeout()).setParam("http.socket.timeout", config.readTimeout())))
+                        .objectMapperConfig(ObjectMapperConfig.objectMapperConfig()
+                                .defaultObjectMapperType(ObjectMapperType.JACKSON_2))
+                        .httpClient(HttpClientConfig.httpClientConfig()
+                                .setParam("http.connection.timeout", config.connectionTimeout())
+                                .setParam("http.socket.timeout", config.readTimeout())))
                 .build();
     }
 }

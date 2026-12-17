@@ -1,14 +1,13 @@
 package com.qa.assertions;
 
-import com.qa.models.request.BookRequest;
-import com.qa.models.response.BookResponse;
-
 import static org.testng.Assert.assertEquals;
 import static org.testng.Assert.assertTrue;
 
+import com.qa.models.request.BookRequest;
+import com.qa.models.response.BookResponse;
+
 public final class BookAssertions {
-    private BookAssertions() {
-    }
+    private BookAssertions() {}
 
     public static void matches(BookResponse actual, BookRequest expected) {
         assertTrue(actual.id() > 0, "Generated ID");

@@ -10,5 +10,4 @@ public class ScenarioContext {
 
     public BookRequest request;
     public BookResponse created;
-
 }

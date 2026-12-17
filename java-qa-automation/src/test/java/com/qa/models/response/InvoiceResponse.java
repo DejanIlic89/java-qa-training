@@ -1,19 +1,15 @@
 package com.qa.models.response;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-
 import java.math.BigDecimal;
 import java.util.List;
 
 public record InvoiceResponse(
-
         long id,
 
-        @JsonProperty("contact_id")
-        Long contactId,
+        @JsonProperty("contact_id") Long contactId,
 
-        @JsonProperty("invoice_date")
-        String invoiceDate,
+        @JsonProperty("invoice_date") String invoiceDate,
 
         List<String> positions,
 
@@ -21,6 +17,4 @@ public record InvoiceResponse(
 
         String currency,
 
-        String email
-
-) {}
+        String email) {}

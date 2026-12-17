@@ -26,5 +26,4 @@ public final class FrameworkComponents {
     public BookWorkflow bookWorkflow() {
         return bookWorkflow;
     }
-
 }

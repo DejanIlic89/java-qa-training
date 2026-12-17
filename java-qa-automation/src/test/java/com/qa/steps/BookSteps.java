@@ -22,5 +22,4 @@ public class BookSteps {
     public void createBook() {
         context.created = context.app.bookWorkflow().createValidBook(context.request);
     }
-
 }

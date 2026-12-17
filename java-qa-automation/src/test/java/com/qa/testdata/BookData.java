@@ -1,7 +1,6 @@
 package com.qa.testdata;
 
 import com.qa.models.request.BookRequest;
-
 import java.math.BigDecimal;
 import java.util.UUID;
 

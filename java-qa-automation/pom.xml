@@ -12,6 +12,8 @@
         <jackson.version>2.20.1</jackson.version>
         <cucumber.version>7.31.0</cucumber.version>
         <suiteFile>src/test/resources/suites/core.xml</suiteFile>
+        <spotless.version>3.12.0</spotless.version>
+        <palantir.version>2.103.0</palantir.version>
     </properties>
     <dependencyManagement>
         <dependencies>
@@ -97,6 +99,34 @@
                     <forkCount>1</forkCount>
                     <reuseForks>true</reuseForks>
                 </configuration>
+            </plugin>
+            <plugin>
+                <groupId>com.diffplug.spotless</groupId>
+                <artifactId>spotless-maven-plugin</artifactId>
+                <version>${spotless.version}</version>
+
+                <configuration>
+                    <java>
+                        <palantirJavaFormat>
+                            <version>${palantir.version}</version>
+                            <style>PALANTIR</style>
+                        </palantirJavaFormat>
+
+                        <removeUnusedImports/>
+                        <trimTrailingWhitespace/>
+                        <endWithNewline/>
+                    </java>
+                </configuration>
+
+                <executions>
+                    <execution>
+                        <id>check-code-formatting</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>check</goal>
+                        </goals>
+                    </execution>
+                </executions>
             </plugin>
         </plugins>
     </build>

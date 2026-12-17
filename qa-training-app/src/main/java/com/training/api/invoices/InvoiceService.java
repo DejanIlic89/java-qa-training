@@ -1,15 +1,14 @@
 package com.training.api.invoices;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import org.springframework.http.HttpStatus;
-import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
-
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.atomic.AtomicLong;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class InvoiceService {
@@ -36,7 +35,14 @@ public class InvoiceService {
     public Invoice create(InvoiceInput input) {
         validDate(input.invoiceDate());
         long id = ids.incrementAndGet();
-        Invoice i = new Invoice(id, input.contactId() == null ? 12345L : input.contactId(), input.invoiceDate(), input.positions(), input.total(), input.currency(), input.email());
+        Invoice i = new Invoice(
+                id,
+                input.contactId() == null ? 12345L : input.contactId(),
+                input.invoiceDate(),
+                input.positions(),
+                input.total(),
+                input.currency(),
+                input.email());
         data.put(id, i);
         return i;
     }
@@ -55,10 +61,12 @@ public class InvoiceService {
         });
         return data.compute(id, (key, old) -> {
             if (old == null) throw missing();
-            if (patch.has("total") && (!patch.get("total").isNumber() || patch.get("total").decimalValue().signum() <= 0))
-                throw bad("Invalid total");
-            if (patch.has("currency") && (!patch.get("currency").isTextual() || !patch.get("currency").asText().matches("[A-Z]{3}")))
-                throw bad("Invalid currency");
+            if (patch.has("total")
+                    && (!patch.get("total").isNumber()
+                            || patch.get("total").decimalValue().signum() <= 0)) throw bad("Invalid total");
+            if (patch.has("currency")
+                    && (!patch.get("currency").isTextual()
+                            || !patch.get("currency").asText().matches("[A-Z]{3}"))) throw bad("Invalid currency");
             if (patch.has("invoice_date")) {
                 if (!patch.get("invoice_date").isTextual()) throw bad("Invalid date");
                 validDate(patch.get("invoice_date").asText());

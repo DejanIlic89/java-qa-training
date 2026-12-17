@@ -6,15 +6,8 @@ import org.testng.annotations.DataProvider;
 
 @CucumberOptions(
         features = "classpath:features",
-        glue = {
-                "com.qa.steps",
-                "com.qa.hooks"
-        },
-        plugin = {
-                "pretty",
-                "json:target/cucumber.json"
-        }
-)
+        glue = {"com.qa.steps", "com.qa.hooks"},
+        plugin = {"pretty", "json:target/cucumber.json"})
 public class RunCucumberTest extends AbstractTestNGCucumberTests {
 
     @Override
@@ -22,5 +15,4 @@ public class RunCucumberTest extends AbstractTestNGCucumberTests {
     public Object[][] scenarios() {
         return super.scenarios();
     }
-
 }
