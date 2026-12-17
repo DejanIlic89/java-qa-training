@@ -1,0 +1,8 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.1.dtd">
+<suite name="mock" parallel="none" thread-count="4" data-provider-thread-count="4">
+    <test name="mock tests">
+        <classes>
+            <class name="com.qa.tests.framework.PollingTest"/>
+        </classes>
+    </test>
+</suite>
