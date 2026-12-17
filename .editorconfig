@@ -1,0 +1,36 @@
+root = true
+
+# Default settings
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 4
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+# Java
+[*.java]
+indent_size = 4
+max_line_length = 120
+
+# XML
+[*.xml]
+indent_size = 4
+
+# JSON, YAML and Gherkin
+[*.{json,yml,yaml,feature}]
+indent_size = 2
+
+# Markdown
+[*.md]
+trim_trailing_whitespace = false
+
+# Windows scripts
+[*.{cmd,bat}]
+end_of_line = crlf
+
+# Shell scripts
+[*.sh]
+end_of_line = lf
+indent_size = 4
