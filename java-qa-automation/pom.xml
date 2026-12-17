@@ -14,6 +14,7 @@
         <suiteFile>src/test/resources/suites/core.xml</suiteFile>
         <spotless.version>3.12.0</spotless.version>
         <palantir.version>2.103.0</palantir.version>
+        <maven-enforcer.version>3.7.0</maven-enforcer.version>
     </properties>
     <dependencyManagement>
         <dependencies>
@@ -125,6 +126,41 @@
                         <goals>
                             <goal>check</goal>
                         </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-enforcer-plugin</artifactId>
+                <version>${maven-enforcer.version}</version>
+
+                <executions>
+                    <execution>
+                        <id>enforce-build-environment</id>
+                        <phase>validate</phase>
+
+                        <goals>
+                            <goal>enforce</goal>
+                        </goals>
+
+                        <configuration>
+                            <rules>
+                                <requireJavaVersion>
+                                    <version>[21,22)</version>
+                                    <message>
+                                        Java 21 LTS is required to build this project.
+                                    </message>
+                                </requireJavaVersion>
+
+                                <requireMavenVersion>
+                                    <version>[3.9.16,4.0.0)</version>
+                                    <message>
+                                        Maven 3.9.16 or newer within Maven 3 is required.
+                                        Please use the Maven Wrapper.
+                                    </message>
+                                </requireMavenVersion>
+                            </rules>
+                        </configuration>
                     </execution>
                 </executions>
             </plugin>
