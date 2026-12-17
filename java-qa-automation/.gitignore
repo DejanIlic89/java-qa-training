@@ -1,8 +1,0 @@
-target/
-.idea/
-*.iml
-.env
-.env.*
-!.env.example
-allure-results/
-*.log
