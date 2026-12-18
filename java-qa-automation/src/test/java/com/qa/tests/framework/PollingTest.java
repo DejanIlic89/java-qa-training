@@ -11,24 +11,30 @@ import com.github.tomakehurst.wiremock.WireMockServer;
 import com.qa.config.EnvironmentConfig;
 import com.qa.specifications.RequestSpecFactory;
 import java.time.Duration;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
-public class PollingTest {
+class PollingTest {
+
     @Test
-    public void shouldPollUntilCompleted() {
+    void shouldPollUntilCompleted() {
         WireMockServer server = new WireMockServer(options().dynamicPort());
+
         server.start();
+
         try {
             server.stubFor(get(urlEqualTo("/jobs/42"))
                     .inScenario("job")
                     .whenScenarioStateIs(STARTED)
                     .willSetStateTo("done")
                     .willReturn(okJson("{\"status\":\"PROCESSING\"}")));
+
             server.stubFor(get(urlEqualTo("/jobs/42"))
                     .inScenario("job")
                     .whenScenarioStateIs("done")
                     .willReturn(okJson("{\"status\":\"COMPLETED\"}")));
+
             var factory = new RequestSpecFactory(new EnvironmentConfig("mock", server.baseUrl(), 2000, 2000));
+
             await().atMost(Duration.ofSeconds(8))
                     .pollInterval(Duration.ofMillis(300))
                     .untilAsserted(() -> given().spec(factory.create())
@@ -36,7 +42,9 @@ public class PollingTest {
                             .then()
                             .statusCode(200)
                             .body("status", equalTo("COMPLETED")));
+
             server.verify(2, getRequestedFor(urlEqualTo("/jobs/42")));
+
         } finally {
             server.stop();
         }

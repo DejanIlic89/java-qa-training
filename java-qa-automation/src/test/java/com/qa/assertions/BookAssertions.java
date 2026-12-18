@@ -1,18 +1,23 @@
 package com.qa.assertions;
 
-import static org.testng.Assert.assertEquals;
-import static org.testng.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.qa.models.request.BookRequest;
 import com.qa.models.response.BookResponse;
 
 public final class BookAssertions {
+
     private BookAssertions() {}
 
     public static void matches(BookResponse actual, BookRequest expected) {
-        assertTrue(actual.id() > 0, "Generated ID");
-        assertEquals(actual.title(), expected.title());
-        assertEquals(actual.author(), expected.author());
-        assertEquals(actual.price().compareTo(expected.price()), 0, "Numeric price");
+
+        assertEquals(expected.title(), actual.title(), "Book title mismatch");
+
+        assertEquals(expected.author(), actual.author(), "Book author mismatch");
+
+        assertEquals(0, expected.price().compareTo(actual.price()), "Book price mismatch");
+
+        assertTrue(actual.id() > 0, "Book ID should be positive");
     }
 }
