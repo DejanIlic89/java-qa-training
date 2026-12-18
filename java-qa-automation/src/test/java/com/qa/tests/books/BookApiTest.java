@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.qa.assertions.BookAssertions;
+import com.qa.cleanup.CleanupRegistry;
+import com.qa.extensions.CleanupRegistryExtension;
 import com.qa.extensions.FrameworkComponentsExtension;
 import com.qa.models.request.BookRequest;
 import com.qa.models.response.BookResponse;
@@ -20,47 +22,48 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
-@ExtendWith(FrameworkComponentsExtension.class)
-class BookApiTest {
+@ExtendWith({FrameworkComponentsExtension.class, CleanupRegistryExtension.class})
+public class BookApiTest {
 
     private final FrameworkComponents app;
 
-    BookApiTest(FrameworkComponents app) {
+    public BookApiTest(FrameworkComponents app) {
         this.app = app;
     }
 
     @Test
     @Tag("smoke")
-    void shouldCreateAndRetrieveBook() {
+    void shouldCreateAndRetrieveBook(CleanupRegistry cleanup) {
         BookRequest request = BookData.valid();
+
         BookResponse created = app.bookWorkflow().createValidBook(request);
 
-        try {
-            BookAssertions.matches(created, request);
+        cleanup.register(
+                "Delete book " + created.id(),
+                () -> app.books().deleteBook(created.id()).then().statusCode(204));
 
-            BookResponse retrieved = app.books()
-                    .getBook(created.id())
-                    .then()
-                    .spec(ResponseSpecs.json(200))
-                    .body(matchesJsonSchemaInClasspath("schemas/book.json"))
-                    .extract()
-                    .as(BookResponse.class);
+        BookAssertions.matches(created, request);
 
-            assertEquals(created.id(), retrieved.id());
+        BookResponse retrieved = app.books()
+                .getBook(created.id())
+                .then()
+                .spec(ResponseSpecs.json(200))
+                .body(matchesJsonSchemaInClasspath("schemas/book.json"))
+                .extract()
+                .as(BookResponse.class);
 
-            BookAssertions.matches(retrieved, request);
+        assertEquals(created.id(), retrieved.id());
 
-            assertTrue(app.books()
-                    .getBooks()
-                    .then()
-                    .statusCode(200)
-                    .extract()
-                    .jsonPath()
-                    .getList("id", Long.class)
-                    .contains(created.id()));
-        } finally {
-            app.books().deleteBook(created.id()).then().statusCode(204);
-        }
+        BookAssertions.matches(retrieved, request);
+
+        assertTrue(app.books()
+                .getBooks()
+                .then()
+                .statusCode(200)
+                .extract()
+                .jsonPath()
+                .getList("id", Long.class)
+                .contains(created.id()));
     }
 
     @Test
@@ -70,15 +73,15 @@ class BookApiTest {
 
     static Stream<Arguments> invalidBooks() {
         return Stream.of(
-                Arguments.of("Empty title", new BookRequest("", "Author", BigDecimal.ONE), 400),
-                Arguments.of("Empty author", new BookRequest("Title", "", BigDecimal.ONE), 400),
-                Arguments.of("Zero price", BookData.valid(BigDecimal.ZERO), 400),
-                Arguments.of("Negative price", BookData.valid(new BigDecimal("-1")), 400));
+                Arguments.of(new BookRequest("", "Author", BigDecimal.ONE), 400),
+                Arguments.of(new BookRequest("Title", "", BigDecimal.ONE), 400),
+                Arguments.of(BookData.valid(BigDecimal.ZERO), 400),
+                Arguments.of(BookData.valid(new BigDecimal("-1")), 400));
     }
 
-    @ParameterizedTest(name = "[{index}] {0}")
+    @ParameterizedTest
     @MethodSource("invalidBooks")
-    void shouldRejectInvalidBook(String description, BookRequest input, int status) {
+    void shouldRejectInvalidBook(BookRequest input, int status) {
         app.books().createBook(input).then().statusCode(status);
     }
 }
