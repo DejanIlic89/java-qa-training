@@ -2,18 +2,25 @@ package com.qa.tests.invoices;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.qa.extensions.FrameworkComponentsExtension;
 import com.qa.models.response.InvoiceResponse;
 import com.qa.support.FrameworkComponents;
 import com.qa.testdata.InvoiceData;
 import java.math.BigDecimal;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
+@ExtendWith(FrameworkComponentsExtension.class)
 class InvoiceApiTest {
 
-    private final FrameworkComponents app = new FrameworkComponents();
+    private final FrameworkComponents app;
+
+    InvoiceApiTest(FrameworkComponents app) {
+        this.app = app;
+    }
 
     @Test
     void shouldCreateRetrievePatchAndDeleteInvoice() {

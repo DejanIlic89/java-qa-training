@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.qa.assertions.BookAssertions;
+import com.qa.extensions.FrameworkComponentsExtension;
 import com.qa.models.request.BookRequest;
 import com.qa.models.response.BookResponse;
 import com.qa.specifications.ResponseSpecs;
@@ -14,13 +15,19 @@ import java.math.BigDecimal;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
+@ExtendWith(FrameworkComponentsExtension.class)
 class BookApiTest {
 
-    private final FrameworkComponents app = new FrameworkComponents();
+    private final FrameworkComponents app;
+
+    BookApiTest(FrameworkComponents app) {
+        this.app = app;
+    }
 
     @Test
     @Tag("smoke")

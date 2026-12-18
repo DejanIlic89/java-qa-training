@@ -3,23 +3,26 @@ package com.qa.tests.books;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.qa.assertions.BookAssertions;
+import com.qa.extensions.FrameworkComponentsExtension;
 import com.qa.support.FrameworkComponents;
 import com.qa.testdata.BookData;
 import java.math.BigDecimal;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedClass;
 import org.junit.jupiter.params.provider.ValueSource;
 
+@ExtendWith(FrameworkComponentsExtension.class)
 @ParameterizedClass(name = "[{index}] Book price: {0}")
 @ValueSource(strings = {"0.01", "35.50", "999.99"})
 class BookPriceTest {
 
     private final BigDecimal price;
+    private final FrameworkComponents app;
 
-    private final FrameworkComponents app = new FrameworkComponents();
-
-    BookPriceTest(String price) {
+    BookPriceTest(String price, FrameworkComponents app) {
         this.price = new BigDecimal(price);
+        this.app = app;
     }
 
     @Test
