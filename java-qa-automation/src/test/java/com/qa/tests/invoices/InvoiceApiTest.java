@@ -1,7 +1,11 @@
 package com.qa.tests.invoices;
 
+import static org.hamcrest.Matchers.anyOf;
+import static org.hamcrest.Matchers.is;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.qa.cleanup.CleanupRegistry;
+import com.qa.extensions.CleanupRegistryExtension;
 import com.qa.extensions.FrameworkComponentsExtension;
 import com.qa.models.response.InvoiceResponse;
 import com.qa.support.FrameworkComponents;
@@ -13,67 +17,64 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
-@ExtendWith(FrameworkComponentsExtension.class)
-class InvoiceApiTest {
+@ExtendWith({FrameworkComponentsExtension.class, CleanupRegistryExtension.class})
+public class InvoiceApiTest {
 
     private final FrameworkComponents app;
 
-    InvoiceApiTest(FrameworkComponents app) {
+    public InvoiceApiTest(FrameworkComponents app) {
         this.app = app;
     }
 
     @Test
-    void shouldCreateRetrievePatchAndDeleteInvoice() {
+    void shouldCreateRetrievePatchAndDeleteInvoice(CleanupRegistry cleanup) {
         var request = InvoiceData.withTotal(new BigDecimal("100.00"));
 
         InvoiceResponse created =
                 app.invoices().create(request).then().statusCode(201).extract().as(InvoiceResponse.class);
 
-        try {
-            InvoiceResponse read = app.invoices()
-                    .get(created.id())
-                    .then()
-                    .statusCode(200)
-                    .extract()
-                    .as(InvoiceResponse.class);
+        long invoiceId = created.id();
 
-            assertEquals(created.id(), read.id());
-            assertEquals(request.contactId(), read.contactId());
-            assertEquals(0, read.total().compareTo(request.total()));
+        cleanup.register(
+                "Delete invoice " + invoiceId,
+                () -> app.invoices().delete(invoiceId).then().statusCode(anyOf(is(204), is(404))));
 
-            InvoiceResponse changed = app.invoices()
-                    .patch(created.id(), Map.of("total", new BigDecimal("120.00")))
-                    .then()
-                    .statusCode(200)
-                    .extract()
-                    .as(InvoiceResponse.class);
+        InvoiceResponse read =
+                app.invoices().get(invoiceId).then().statusCode(200).extract().as(InvoiceResponse.class);
 
-            assertEquals("CHF", changed.currency());
-            assertEquals(0, changed.total().compareTo(new BigDecimal("120.00")));
+        assertEquals(created.id(), read.id());
+        assertEquals(request.contactId(), read.contactId());
+        assertEquals(0, read.total().compareTo(request.total()));
 
-            InvoiceResponse currencyChanged = app.invoices()
-                    .patch(created.id(), Map.of("currency", "EUR"))
-                    .then()
-                    .statusCode(200)
-                    .extract()
-                    .as(InvoiceResponse.class);
+        InvoiceResponse changed = app.invoices()
+                .patch(invoiceId, Map.of("total", new BigDecimal("120.00")))
+                .then()
+                .statusCode(200)
+                .extract()
+                .as(InvoiceResponse.class);
 
-            assertEquals("EUR", currencyChanged.currency());
-            assertEquals(0, currencyChanged.total().compareTo(changed.total()));
+        assertEquals("CHF", changed.currency());
+        assertEquals(0, changed.total().compareTo(new BigDecimal("120.00")));
 
-            // Currency-only patch behavior is an explicit training
-            // assumption, not confirmed bexio behavior.
+        InvoiceResponse currencyChanged = app.invoices()
+                .patch(invoiceId, Map.of("currency", "EUR"))
+                .then()
+                .statusCode(200)
+                .extract()
+                .as(InvoiceResponse.class);
 
-        } finally {
-            app.invoices().delete(created.id()).then().statusCode(204);
-        }
+        assertEquals("EUR", currencyChanged.currency());
+        assertEquals(0, currencyChanged.total().compareTo(changed.total()));
 
-        app.invoices().get(created.id()).then().statusCode(404);
+        // Verify deletion as part of the test.
+        app.invoices().delete(invoiceId).then().statusCode(204);
 
-        app.invoices().delete(created.id()).then().statusCode(404);
+        app.invoices().get(invoiceId).then().statusCode(404);
+
+        app.invoices().delete(invoiceId).then().statusCode(404);
     }
 
-    @ParameterizedTest(name = "[{index}] Reject invoice total: {0}")
+    @ParameterizedTest
     @ValueSource(strings = {"0", "-0.01"})
     void shouldRejectNonPositiveTotal(String total) {
         app.invoices()

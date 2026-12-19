@@ -3,7 +3,11 @@ package com.qa.tests.books;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.qa.assertions.BookAssertions;
+import com.qa.cleanup.CleanupRegistry;
+import com.qa.extensions.CleanupRegistryExtension;
 import com.qa.extensions.FrameworkComponentsExtension;
+import com.qa.models.request.BookRequest;
+import com.qa.models.response.BookResponse;
 import com.qa.support.FrameworkComponents;
 import com.qa.testdata.BookData;
 import java.math.BigDecimal;
@@ -12,47 +16,49 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedClass;
 import org.junit.jupiter.params.provider.ValueSource;
 
-@ExtendWith(FrameworkComponentsExtension.class)
-@ParameterizedClass(name = "[{index}] Book price: {0}")
+@ParameterizedClass
 @ValueSource(strings = {"0.01", "35.50", "999.99"})
-class BookPriceTest {
+@ExtendWith({FrameworkComponentsExtension.class, CleanupRegistryExtension.class})
+public class BookPriceTest {
 
     private final BigDecimal price;
     private final FrameworkComponents app;
 
-    BookPriceTest(String price, FrameworkComponents app) {
+    public BookPriceTest(String price, FrameworkComponents app) {
         this.price = new BigDecimal(price);
         this.app = app;
     }
 
     @Test
-    void shouldPreservePrice() {
-        var request = BookData.valid(price);
-        var created = app.bookWorkflow().createValidBook(request);
+    void shouldPreservePrice(CleanupRegistry cleanup) {
+        BookRequest request = BookData.valid(price);
 
-        try {
-            BookAssertions.matches(app.bookWorkflow().retrieve(created.id()), request);
-        } finally {
-            app.books().deleteBook(created.id()).then().statusCode(204);
-        }
+        BookResponse created = app.bookWorkflow().createValidBook(request);
+
+        cleanup.register(
+                "Delete book " + created.id(),
+                () -> app.books().deleteBook(created.id()).then().statusCode(204));
+
+        BookResponse retrieved = app.bookWorkflow().retrieve(created.id());
+
+        BookAssertions.matches(retrieved, request);
     }
 
     @Test
-    void shouldListCreatedBook() {
-        var created = app.bookWorkflow().createValidBook(BookData.valid(price));
+    void shouldListCreatedBook(CleanupRegistry cleanup) {
+        BookResponse created = app.bookWorkflow().createValidBook(BookData.valid(price));
 
-        try {
-            var ids = app.books()
-                    .getBooks()
-                    .then()
-                    .statusCode(200)
-                    .extract()
-                    .jsonPath()
-                    .getList("id", Long.class);
+        cleanup.register(
+                "Delete book " + created.id(),
+                () -> app.books().deleteBook(created.id()).then().statusCode(204));
 
-            assertTrue(ids.contains(created.id()), "Created book should be present in list");
-        } finally {
-            app.books().deleteBook(created.id()).then().statusCode(204);
-        }
+        assertTrue(app.books()
+                .getBooks()
+                .then()
+                .statusCode(200)
+                .extract()
+                .jsonPath()
+                .getList("id", Long.class)
+                .contains(created.id()));
     }
 }

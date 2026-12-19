@@ -1,6 +1,9 @@
 package com.qa.steps;
 
+import com.qa.cleanup.CleanupRegistry;
 import com.qa.context.ScenarioContext;
+import com.qa.models.response.BookResponse;
+import com.qa.support.FrameworkComponents;
 import com.qa.testdata.BookData;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.When;
@@ -8,18 +11,32 @@ import io.cucumber.java.en.When;
 public class BookSteps {
 
     private final ScenarioContext context;
+    private final FrameworkComponents app;
+    private final CleanupRegistry cleanup;
 
-    public BookSteps(ScenarioContext context) {
+    public BookSteps(ScenarioContext context, FrameworkComponents app, CleanupRegistry cleanup) {
+
         this.context = context;
+        this.app = app;
+        this.cleanup = cleanup;
     }
 
     @Given("a valid book")
     public void validBook() {
-        context.request = BookData.valid();
+        context.setBookRequest(BookData.valid());
     }
 
     @When("the book is added to the bookstore")
     public void createBook() {
-        context.created = context.app.bookWorkflow().createValidBook(context.request);
+
+        BookResponse created = app.bookWorkflow().createValidBook(context.bookRequest());
+
+        long bookId = created.id();
+
+        cleanup.register(
+                "Delete book " + bookId,
+                () -> app.books().deleteBook(bookId).then().statusCode(204));
+
+        context.setCreatedBook(created);
     }
 }
