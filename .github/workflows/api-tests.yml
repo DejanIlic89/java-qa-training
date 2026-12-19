@@ -8,6 +8,17 @@ on:
     branches: [main]
 
   workflow_dispatch:
+    inputs:
+      workers:
+        description: 'Number of test workers (1 = sequential)'
+        required: true
+        default: '4'
+        type: choice
+        options:
+          - '1'
+          - '2'
+          - '4'
+          - '8'
 
 permissions:
   contents: read
@@ -21,7 +32,7 @@ env:
   APP_JAR: qa-training-app-1.0-SNAPSHOT.jar
   TEST_ENV: local
   API_BASE_URL: http://127.0.0.1:8080
-  WORKERS: '4'
+  WORKERS: ${{ inputs.workers || '4' }}
 
 jobs:
   api-tests:
@@ -71,12 +82,32 @@ jobs:
 
       - name: Run API automation tests
         run: |
-          bash ./mvnw \
-            -B -ntp \
-            clean verify \
-            -Pparallel \
-            "-Dworkers=$WORKERS" \
-            "-Dapi.reporting.full=false"
+          case "$WORKERS" in
+            1)
+              echo "Running tests sequentially"
+
+              bash ./mvnw \
+                -B -ntp \
+                clean verify \
+                "-Dapi.reporting.full=false"
+              ;;
+
+            2|4|8)
+              echo "Running tests with $WORKERS workers"
+
+              bash ./mvnw \
+                -B -ntp \
+                clean verify \
+                -Pparallel \
+                "-Dworkers=$WORKERS" \
+                "-Dapi.reporting.full=false"
+              ;;
+
+            *)
+              echo "Unsupported number of workers: $WORKERS"
+              exit 1
+              ;;
+          esac
 
       - name: Generate Allure report
         if: ${{ !cancelled() && hashFiles('java-qa-automation/target/allure-results/*-result.json') != '' }}
