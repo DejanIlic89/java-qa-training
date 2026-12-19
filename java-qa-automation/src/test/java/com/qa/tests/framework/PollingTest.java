@@ -11,8 +11,10 @@ import com.github.tomakehurst.wiremock.WireMockServer;
 import com.qa.config.EnvironmentConfig;
 import com.qa.specifications.RequestSpecFactory;
 import java.time.Duration;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("framework")
 class PollingTest {
 
     @Test

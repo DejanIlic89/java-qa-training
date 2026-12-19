@@ -1,4 +1,4 @@
-@books
+@api @books
 Feature: Book management
 
   Scenario Outline: Add a new book with price <price>
@@ -6,12 +6,16 @@ Feature: Book management
     When the book is added to the bookstore
     Then the book can be retrieved by its ID
 
-    Examples:
+    @smoke
+    Examples: Representative price
+      | price |
+      | 35.50 |
+
+    Examples: Additional prices
       | price  |
       | 0.01   |
       | 10.00  |
       | 19.99  |
-      | 35.50  |
       | 49.99  |
       | 100.00 |
       | 250.50 |

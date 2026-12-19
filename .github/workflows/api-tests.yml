@@ -9,6 +9,18 @@ on:
 
   workflow_dispatch:
     inputs:
+      suite:
+        description: 'Test suite to execute'
+        required: true
+        default: 'full'
+        type: choice
+        options:
+          - full
+          - regression
+          - smoke
+          - books
+          - invoices
+          - framework
       workers:
         description: 'Number of test workers (1 = sequential)'
         required: true
@@ -33,10 +45,11 @@ env:
   TEST_ENV: local
   API_BASE_URL: http://127.0.0.1:8080
   WORKERS: ${{ inputs.workers || '4' }}
+  SUITE: ${{ inputs.suite || 'full' }}
 
 jobs:
   api-tests:
-    name: API Regression Suite
+    name: API Automation Suite
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
@@ -81,33 +94,7 @@ jobs:
             "$RUNNER_TEMP/qa-training-app.pid"
 
       - name: Run API automation tests
-        run: |
-          case "$WORKERS" in
-            1)
-              echo "Running tests sequentially"
-
-              bash ./mvnw \
-                -B -ntp \
-                clean verify \
-                "-Dapi.reporting.full=false"
-              ;;
-
-            2|4|8)
-              echo "Running tests with $WORKERS workers"
-
-              bash ./mvnw \
-                -B -ntp \
-                clean verify \
-                -Pparallel \
-                "-Dworkers=$WORKERS" \
-                "-Dapi.reporting.full=false"
-              ;;
-
-            *)
-              echo "Unsupported number of workers: $WORKERS"
-              exit 1
-              ;;
-          esac
+        run: bash ../scripts/ci/run-api-tests.sh "$WORKERS" "$SUITE"
 
       - name: Generate Allure report
         if: ${{ !cancelled() && hashFiles('java-qa-automation/target/allure-results/*-result.json') != '' }}

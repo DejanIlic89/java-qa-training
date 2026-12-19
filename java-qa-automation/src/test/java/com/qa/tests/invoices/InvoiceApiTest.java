@@ -12,11 +12,14 @@ import com.qa.support.FrameworkComponents;
 import com.qa.testdata.InvoiceData;
 import java.math.BigDecimal;
 import java.util.Map;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
+@Tag("api")
+@Tag("invoices")
 @ExtendWith({FrameworkComponentsExtension.class, CleanupRegistryExtension.class})
 public class InvoiceApiTest {
 
@@ -26,6 +29,7 @@ public class InvoiceApiTest {
         this.app = app;
     }
 
+    @Tag("smoke")
     @Test
     void shouldCreateRetrievePatchAndDeleteInvoice(CleanupRegistry cleanup) {
         var request = InvoiceData.withTotal(new BigDecimal("100.00"));
