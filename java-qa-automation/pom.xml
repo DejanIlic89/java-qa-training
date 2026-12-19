@@ -189,4 +189,35 @@
             </plugin>
         </plugins>
     </build>
+    <profiles>
+        <profile>
+            <id>parallel</id>
+
+            <properties>
+                <workers>4</workers>
+            </properties>
+
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-surefire-plugin</artifactId>
+
+                        <configuration>
+                            <systemPropertyVariables>
+                                <junit.jupiter.execution.parallel.enabled>true</junit.jupiter.execution.parallel.enabled>
+                                <junit.jupiter.execution.parallel.config.fixed.parallelism>${workers}</junit.jupiter.execution.parallel.config.fixed.parallelism>
+                                <junit.jupiter.execution.parallel.config.fixed.max-pool-size>${workers}</junit.jupiter.execution.parallel.config.fixed.max-pool-size>
+
+                                <cucumber.execution.parallel.enabled>true</cucumber.execution.parallel.enabled>
+                                <cucumber.execution.parallel.config.fixed.parallelism>${workers}</cucumber.execution.parallel.config.fixed.parallelism>
+                                <cucumber.execution.parallel.config.fixed.max-pool-size>${workers}</cucumber.execution.parallel.config.fixed.max-pool-size>
+                            </systemPropertyVariables>
+                        </configuration>
+
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>
