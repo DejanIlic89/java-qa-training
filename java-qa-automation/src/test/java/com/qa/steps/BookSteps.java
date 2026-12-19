@@ -7,6 +7,7 @@ import com.qa.support.FrameworkComponents;
 import com.qa.testdata.BookData;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.When;
+import java.math.BigDecimal;
 
 public class BookSteps {
 
@@ -23,6 +24,11 @@ public class BookSteps {
     @Given("a valid book")
     public void validBook() {
         context.setBookRequest(BookData.valid());
+    }
+
+    @Given("a valid book with price {string}")
+    public void aValidBookWithPrice(String price) {
+        context.setBookRequest(BookData.valid(new BigDecimal(price)));
     }
 
     @When("the book is added to the bookstore")

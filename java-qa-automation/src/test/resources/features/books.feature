@@ -1,7 +1,18 @@
 @books
 Feature: Book management
 
-  Scenario: Add a new book to the bookstore
-    Given a valid book
+  Scenario Outline: Add a new book with price <price>
+    Given a valid book with price "<price>"
     When the book is added to the bookstore
     Then the book can be retrieved by its ID
+
+    Examples:
+      | price  |
+      | 0.01   |
+      | 10.00  |
+      | 19.99  |
+      | 35.50  |
+      | 49.99  |
+      | 100.00 |
+      | 250.50 |
+      | 999.99 |
