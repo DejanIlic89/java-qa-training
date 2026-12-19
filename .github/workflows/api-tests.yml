@@ -94,7 +94,14 @@ jobs:
             "$RUNNER_TEMP/qa-training-app.pid"
 
       - name: Run API automation tests
+        id: run_tests
         run: bash ../scripts/ci/run-api-tests.sh "$WORKERS" "$SUITE"
+
+      - name: Generate CI run metadata
+        if: ${{ !cancelled() && (steps.run_tests.outcome == 'success' || steps.run_tests.outcome == 'failure') }}
+        env:
+          MAVEN_OUTCOME: ${{ steps.run_tests.outcome }}
+        run: bash ../scripts/ci/write-run-metadata.sh
 
       - name: Generate Allure report
         if: ${{ !cancelled() && hashFiles('java-qa-automation/target/allure-results/*-result.json') != '' }}
@@ -119,6 +126,7 @@ jobs:
           path: |
             java-qa-automation/target/allure-results/
             java-qa-automation/target/surefire-reports/
+            java-qa-automation/target/ci/
             ${{ runner.temp }}/qa-training-app.log
 
       - name: Stop training application
