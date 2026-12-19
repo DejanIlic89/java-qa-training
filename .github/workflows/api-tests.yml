@@ -3,10 +3,8 @@ name: API Automation Tests
 on:
   pull_request:
     branches: [main]
-
   push:
     branches: [main]
-
   workflow_dispatch:
     inputs:
       suite:
@@ -21,10 +19,22 @@ on:
           - books
           - invoices
           - framework
+
       workers:
-        description: 'Number of test workers (1 = sequential)'
+        description: 'Number of workers per runner'
         required: true
         default: '4'
+        type: choice
+        options:
+          - '1'
+          - '2'
+          - '4'
+          - '8'
+
+      shards:
+        description: 'Number of distributed test shards'
+        required: true
+        default: '1'
         type: choice
         options:
           - '1'
@@ -46,12 +56,22 @@ env:
   API_BASE_URL: http://127.0.0.1:8080
   WORKERS: ${{ inputs.workers || '4' }}
   SUITE: ${{ inputs.suite || 'full' }}
+  SHARD_COUNT: ${{ inputs.shards || '1' }}
 
 jobs:
   api-tests:
-    name: API Automation Suite
+    name: API Shard ${{ matrix.shard }}/${{ inputs.shards || '1' }}
+
     runs-on: ubuntu-latest
     timeout-minutes: 20
+
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON('{"1":[1],"2":[1,2],"4":[1,2,3,4],"8":[1,2,3,4,5,6,7,8]}')[inputs.shards || '1'] }}
+
+    env:
+      SHARD_INDEX: ${{ matrix.shard }}
 
     defaults:
       run:
@@ -95,7 +115,12 @@ jobs:
 
       - name: Run API automation tests
         id: run_tests
-        run: bash ../scripts/ci/run-api-tests.sh "$WORKERS" "$SUITE"
+        run: |
+          bash ../scripts/ci/run-api-tests.sh \
+            "$WORKERS" \
+            "$SUITE" \
+            "$SHARD_INDEX" \
+            "$SHARD_COUNT"
 
       - name: Generate CI run metadata
         if: ${{ !cancelled() && (steps.run_tests.outcome == 'success' || steps.run_tests.outcome == 'failure') }}
@@ -111,7 +136,7 @@ jobs:
         if: ${{ !cancelled() && hashFiles('java-qa-automation/target/site/allure-maven-plugin/index.html') != '' }}
         uses: actions/upload-artifact@v7
         with:
-          name: allure-report
+          name: allure-report-shard-${{ matrix.shard }}-attempt-${{ github.run_attempt }}
           path: java-qa-automation/target/site/allure-maven-plugin/
           retention-days: 7
           if-no-files-found: error
@@ -120,7 +145,7 @@ jobs:
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
-          name: api-test-diagnostics
+          name: api-test-diagnostics-shard-${{ matrix.shard }}-attempt-${{ github.run_attempt }}
           retention-days: 7
           if-no-files-found: warn
           path: |
@@ -134,3 +159,30 @@ jobs:
         run: |
           bash ../scripts/ci/stop-app.sh \
             "$RUNNER_TEMP/qa-training-app.pid"
+
+  validate-shards:
+    name: Validate shard results
+    needs: api-tests
+    if: ${{ !cancelled() }}
+
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Download shard diagnostics
+        uses: actions/download-artifact@v8
+        with:
+          pattern: api-test-diagnostics-shard-*
+          path: downloaded-shards
+          merge-multiple: false
+
+      - name: Validate shard results
+        run: |
+          bash scripts/ci/validate-shard-results.sh \
+            "downloaded-shards" \
+            "$SHARD_COUNT"
