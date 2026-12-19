@@ -1,0 +1,141 @@
+name: API Automation Tests
+
+on:
+  pull_request:
+    branches: [main]
+
+  push:
+    branches: [main]
+
+  workflow_dispatch:
+    inputs:
+      workers:
+        description: 'Number of test workers (1 = sequential)'
+        required: true
+        default: '4'
+        type: choice
+        options:
+          - '1'
+          - '2'
+          - '4'
+          - '8'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  APP_DIR: qa-training-app
+  APP_JAR: qa-training-app-1.0-SNAPSHOT.jar
+  TEST_ENV: local
+  API_BASE_URL: http://127.0.0.1:8080
+  WORKERS: ${{ inputs.workers || '4' }}
+
+jobs:
+  api-tests:
+    name: API Regression Suite
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    defaults:
+      run:
+        shell: bash
+        working-directory: java-qa-automation
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Build training application
+        run: |
+          bash ./mvnw \
+            -B -ntp \
+            -f "../$APP_DIR/pom.xml" \
+            clean package
+
+      - name: Start training application
+        id: start_app
+        run: |
+          bash ../scripts/ci/start-app.sh \
+            "../$APP_DIR/target/$APP_JAR" \
+            "$RUNNER_TEMP/qa-training-app.log" \
+            "$RUNNER_TEMP/qa-training-app.pid"
+
+      - name: Wait for application readiness
+        run: |
+          bash ../scripts/ci/wait-for-api.sh \
+            "$API_BASE_URL/books" \
+            "$RUNNER_TEMP/qa-training-app.log" \
+            "$RUNNER_TEMP/qa-training-app.pid"
+
+      - name: Run API automation tests
+        run: |
+          case "$WORKERS" in
+            1)
+              echo "Running tests sequentially"
+
+              bash ./mvnw \
+                -B -ntp \
+                clean verify \
+                "-Dapi.reporting.full=false"
+              ;;
+
+            2|4|8)
+              echo "Running tests with $WORKERS workers"
+
+              bash ./mvnw \
+                -B -ntp \
+                clean verify \
+                -Pparallel \
+                "-Dworkers=$WORKERS" \
+                "-Dapi.reporting.full=false"
+              ;;
+
+            *)
+              echo "Unsupported number of workers: $WORKERS"
+              exit 1
+              ;;
+          esac
+
+      - name: Generate Allure report
+        if: ${{ !cancelled() && hashFiles('java-qa-automation/target/allure-results/*-result.json') != '' }}
+        run: bash ./mvnw -B -ntp allure:report
+
+      - name: Upload Allure report
+        if: ${{ !cancelled() && hashFiles('java-qa-automation/target/site/allure-maven-plugin/index.html') != '' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: allure-report
+          path: java-qa-automation/target/site/allure-maven-plugin/
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: Upload test diagnostics
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: api-test-diagnostics
+          retention-days: 7
+          if-no-files-found: warn
+          path: |
+            java-qa-automation/target/allure-results/
+            java-qa-automation/target/surefire-reports/
+            ${{ runner.temp }}/qa-training-app.log
+
+      - name: Stop training application
+        if: ${{ always() && steps.start_app.outcome == 'success' }}
+        run: |
+          bash ../scripts/ci/stop-app.sh \
+            "$RUNNER_TEMP/qa-training-app.pid"
