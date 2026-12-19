@@ -1,6 +1,7 @@
 package com.qa.specifications;
 
 import com.qa.config.EnvironmentConfig;
+import com.qa.filters.HttpReportingFilters;
 import io.restassured.builder.RequestSpecBuilder;
 import io.restassured.config.HttpClientConfig;
 import io.restassured.config.ObjectMapperConfig;
@@ -27,6 +28,7 @@ public final class RequestSpecFactory {
                         .httpClient(HttpClientConfig.httpClientConfig()
                                 .setParam("http.connection.timeout", config.connectionTimeout())
                                 .setParam("http.socket.timeout", config.readTimeout())))
+                .addFilter(HttpReportingFilters.create())
                 .build();
     }
 }
