@@ -11,11 +11,14 @@ import com.qa.models.response.BookResponse;
 import com.qa.support.FrameworkComponents;
 import com.qa.testdata.BookData;
 import java.math.BigDecimal;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedClass;
 import org.junit.jupiter.params.provider.ValueSource;
 
+@Tag("api")
+@Tag("books")
 @ParameterizedClass
 @ValueSource(strings = {"0.01", "35.50", "999.99"})
 @ExtendWith({FrameworkComponentsExtension.class, CleanupRegistryExtension.class})
