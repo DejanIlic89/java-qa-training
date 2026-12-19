@@ -27,6 +27,21 @@ for ((shard=1; shard<=SHARD_COUNT; shard++)); do
         fi
     done
 
+    # A single downloaded artifact may be extracted directly
+    # into the destination directory.
+    if [[ -z "$latest_dir" && "$SHARD_COUNT" == "1" ]]; then
+
+        metadata=$(find "$RESULTS_DIR" \
+            -type f \
+            -name 'run-metadata.json' \
+            -print -quit)
+
+        if [[ -n "$metadata" ]]; then
+            latest_dir="$RESULTS_DIR"
+            latest_attempt=$(jq -er '.runAttempt' "$metadata")
+        fi
+    fi
+
     if [[ -z "$latest_dir" ]]; then
         echo "Missing results for shard $shard"
         exit 1

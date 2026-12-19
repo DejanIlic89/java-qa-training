@@ -181,6 +181,10 @@ jobs:
           path: downloaded-shards
           merge-multiple: false
 
+      - name: Inspect downloaded artifacts
+        run: |
+          find downloaded-shards -type f -name 'run-metadata.json'
+
       - name: Validate shard results
         run: |
           bash scripts/ci/validate-shard-results.sh \
