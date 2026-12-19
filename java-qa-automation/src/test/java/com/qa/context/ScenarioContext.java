@@ -17,7 +17,6 @@ public class ScenarioContext {
         if (bookRequest == null) {
             throw new IllegalStateException("Book request has not been initialized");
         }
-
         return bookRequest;
     }
 
@@ -29,7 +28,6 @@ public class ScenarioContext {
         if (createdBook == null) {
             throw new IllegalStateException("Book has not been created");
         }
-
         return createdBook;
     }
 }

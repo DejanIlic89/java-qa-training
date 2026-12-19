@@ -11,18 +11,13 @@ public final class CleanupRegistry implements AutoCloseable {
     private boolean closed;
 
     public void register(String description, Runnable action) {
-        if (closed) {
-            throw new IllegalStateException("Cleanup registry is already closed");
-        }
-
+        if (closed) throw new IllegalStateException("Cleanup registry is already closed");
         actions.push(new CleanupAction(description, Objects.requireNonNull(action)));
     }
 
     @Override
     public void close() {
-        if (closed) {
-            return;
-        }
+        if (closed) return;
 
         closed = true;
 
@@ -34,9 +29,7 @@ public final class CleanupRegistry implements AutoCloseable {
             try {
                 action.operation().run();
             } catch (RuntimeException | AssertionError exception) {
-                if (failure == null) {
-                    failure = new AssertionError("Test data cleanup failed");
-                }
+                if (failure == null) failure = new AssertionError("Test data cleanup failed");
 
                 failure.addSuppressed(new AssertionError(action.description(), exception));
             }

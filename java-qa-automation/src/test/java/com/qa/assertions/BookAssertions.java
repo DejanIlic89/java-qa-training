@@ -11,13 +11,9 @@ public final class BookAssertions {
     private BookAssertions() {}
 
     public static void matches(BookResponse actual, BookRequest expected) {
-
         assertEquals(expected.title(), actual.title(), "Book title mismatch");
-
         assertEquals(expected.author(), actual.author(), "Book author mismatch");
-
         assertEquals(0, expected.price().compareTo(actual.price()), "Book price mismatch");
-
         assertTrue(actual.id() > 0, "Book ID should be positive");
     }
 }

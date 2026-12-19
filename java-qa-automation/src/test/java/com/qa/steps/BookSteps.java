@@ -15,7 +15,6 @@ public class BookSteps {
     private final CleanupRegistry cleanup;
 
     public BookSteps(ScenarioContext context, FrameworkComponents app, CleanupRegistry cleanup) {
-
         this.context = context;
         this.app = app;
         this.cleanup = cleanup;
@@ -28,7 +27,6 @@ public class BookSteps {
 
     @When("the book is added to the bookstore")
     public void createBook() {
-
         BookResponse created = app.bookWorkflow().createValidBook(context.bookRequest());
 
         long bookId = created.id();
