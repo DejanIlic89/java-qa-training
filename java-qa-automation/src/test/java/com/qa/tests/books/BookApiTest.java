@@ -13,8 +13,11 @@ import com.qa.models.response.BookResponse;
 import com.qa.specifications.ResponseSpecs;
 import com.qa.support.FrameworkComponents;
 import com.qa.testdata.BookData;
+import io.qameta.allure.Allure;
+import io.qameta.allure.Feature;
 import java.math.BigDecimal;
 import java.util.stream.Stream;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -22,6 +25,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
+@Feature("Book management")
 @ExtendWith({FrameworkComponentsExtension.class, CleanupRegistryExtension.class})
 public class BookApiTest {
 
@@ -33,6 +37,7 @@ public class BookApiTest {
 
     @Test
     @Tag("smoke")
+    @DisplayName("Create and retrieve a book")
     void shouldCreateAndRetrieveBook(CleanupRegistry cleanup) {
         BookRequest request = BookData.valid();
 
@@ -42,7 +47,9 @@ public class BookApiTest {
                 "Delete book " + created.id(),
                 () -> app.books().deleteBook(created.id()).then().statusCode(204));
 
-        BookAssertions.matches(created, request);
+        Allure.step("Verify created book matches request", () -> {
+            BookAssertions.matches(created, request);
+        });
 
         BookResponse retrieved = app.books()
                 .getBook(created.id())

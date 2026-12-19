@@ -16,6 +16,7 @@ target/
 !.env.example
 
 # Allure reports
+.allure/
 allure-results/
 allure-report/
 allure-history/

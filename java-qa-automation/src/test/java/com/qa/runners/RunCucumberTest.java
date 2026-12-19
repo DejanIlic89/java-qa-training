@@ -11,5 +11,6 @@ import org.junit.platform.suite.api.*;
 @ConfigurationParameter(key = GLUE_PROPERTY_NAME, value = "com.qa.steps,com.qa.hooks")
 @ConfigurationParameter(
         key = PLUGIN_PROPERTY_NAME,
-        value = "pretty,json:target/cucumber.json,html:target/cucumber-report.html")
+        value =
+                "pretty,json:target/cucumber.json,html:target/cucumber-report.html,io.qameta.allure.cucumber8jvm.AllureCucumber8Jvm")
 public class RunCucumberTest {}
