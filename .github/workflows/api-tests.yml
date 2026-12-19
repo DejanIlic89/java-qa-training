@@ -57,42 +57,17 @@ jobs:
       - name: Start training application
         id: start_app
         run: |
-          JAR_PATH="../$APP_DIR/target/$APP_JAR"
-
-          if [[ ! -f "$JAR_PATH" ]]; then
-            echo "Application JAR not found: $JAR_PATH"
-            ls -la "../$APP_DIR/target"
-            exit 1
-          fi
-
-          nohup java -jar "$JAR_PATH" \
-            > "$RUNNER_TEMP/qa-training-app.log" 2>&1 < /dev/null &
-
-          echo $! > "$RUNNER_TEMP/qa-training-app.pid"
+          bash ../scripts/ci/start-app.sh \
+            "../$APP_DIR/target/$APP_JAR" \
+            "$RUNNER_TEMP/qa-training-app.log" \
+            "$RUNNER_TEMP/qa-training-app.pid"
 
       - name: Wait for application readiness
         run: |
-          PID=$(cat "$RUNNER_TEMP/qa-training-app.pid")
-
-          for attempt in {1..45}; do
-            if ! kill -0 "$PID" 2>/dev/null; then
-              echo "Training application stopped unexpectedly"
-              tail -n 100 "$RUNNER_TEMP/qa-training-app.log"
-              exit 1
-            fi
-
-            if curl --fail --silent --max-time 2 \
-              "$API_BASE_URL/books" > /dev/null; then
-              echo "Training application is ready"
-              exit 0
-            fi
-
-            sleep 2
-          done
-
-          echo "Training application readiness timed out"
-          tail -n 100 "$RUNNER_TEMP/qa-training-app.log"
-          exit 1
+          bash ../scripts/ci/wait-for-api.sh \
+            "$API_BASE_URL/books" \
+            "$RUNNER_TEMP/qa-training-app.log" \
+            "$RUNNER_TEMP/qa-training-app.pid"
 
       - name: Run API automation tests
         run: |
@@ -131,8 +106,5 @@ jobs:
       - name: Stop training application
         if: ${{ always() && steps.start_app.outcome == 'success' }}
         run: |
-          PID_FILE="$RUNNER_TEMP/qa-training-app.pid"
-
-          if [ -f "$PID_FILE" ]; then
-            kill "$(cat "$PID_FILE")" 2>/dev/null || true
-          fi
+          bash ../scripts/ci/stop-app.sh \
+            "$RUNNER_TEMP/qa-training-app.pid"
