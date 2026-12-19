@@ -1,0 +1,138 @@
+name: API Automation Tests
+
+on:
+  pull_request:
+    branches: [main]
+
+  push:
+    branches: [main]
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  APP_DIR: qa-training-app
+  APP_JAR: qa-training-app-1.0-SNAPSHOT.jar
+  TEST_ENV: local
+  API_BASE_URL: http://127.0.0.1:8080
+  WORKERS: '4'
+
+jobs:
+  api-tests:
+    name: API Regression Suite
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    defaults:
+      run:
+        shell: bash
+        working-directory: java-qa-automation
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Build training application
+        run: |
+          bash ./mvnw \
+            -B -ntp \
+            -f "../$APP_DIR/pom.xml" \
+            clean package
+
+      - name: Start training application
+        id: start_app
+        run: |
+          JAR_PATH="../$APP_DIR/target/$APP_JAR"
+
+          if [[ ! -f "$JAR_PATH" ]]; then
+            echo "Application JAR not found: $JAR_PATH"
+            ls -la "../$APP_DIR/target"
+            exit 1
+          fi
+
+          nohup java -jar "$JAR_PATH" \
+            > "$RUNNER_TEMP/qa-training-app.log" 2>&1 < /dev/null &
+
+          echo $! > "$RUNNER_TEMP/qa-training-app.pid"
+
+      - name: Wait for application readiness
+        run: |
+          PID=$(cat "$RUNNER_TEMP/qa-training-app.pid")
+
+          for attempt in {1..45}; do
+            if ! kill -0 "$PID" 2>/dev/null; then
+              echo "Training application stopped unexpectedly"
+              tail -n 100 "$RUNNER_TEMP/qa-training-app.log"
+              exit 1
+            fi
+
+            if curl --fail --silent --max-time 2 \
+              "$API_BASE_URL/books" > /dev/null; then
+              echo "Training application is ready"
+              exit 0
+            fi
+
+            sleep 2
+          done
+
+          echo "Training application readiness timed out"
+          tail -n 100 "$RUNNER_TEMP/qa-training-app.log"
+          exit 1
+
+      - name: Run API automation tests
+        run: |
+          bash ./mvnw \
+            -B -ntp \
+            clean verify \
+            -Pparallel \
+            "-Dworkers=$WORKERS" \
+            "-Dapi.reporting.full=false"
+
+      - name: Generate Allure report
+        if: ${{ !cancelled() && hashFiles('java-qa-automation/target/allure-results/*-result.json') != '' }}
+        run: bash ./mvnw -B -ntp allure:report
+
+      - name: Upload Allure report
+        if: ${{ !cancelled() && hashFiles('java-qa-automation/target/site/allure-maven-plugin/index.html') != '' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: allure-report
+          path: java-qa-automation/target/site/allure-maven-plugin/
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: Upload test diagnostics
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: api-test-diagnostics
+          retention-days: 7
+          if-no-files-found: warn
+          path: |
+            java-qa-automation/target/allure-results/
+            java-qa-automation/target/surefire-reports/
+            ${{ runner.temp }}/qa-training-app.log
+
+      - name: Stop training application
+        if: ${{ always() && steps.start_app.outcome == 'success' }}
+        run: |
+          PID_FILE="$RUNNER_TEMP/qa-training-app.pid"
+
+          if [ -f "$PID_FILE" ]; then
+            kill "$(cat "$PID_FILE")" 2>/dev/null || true
+          fi
