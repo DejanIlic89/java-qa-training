@@ -1,4 +1,4 @@
-package com.qa.services;
+package com.qa.workflows;
 
 import com.qa.clients.BookClient;
 import com.qa.models.request.BookRequest;
