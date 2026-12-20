@@ -1,0 +1,67 @@
+version: '3'
+
+vars:
+  MVN: '{{if eq OS "windows"}}cmd.exe /d /c mvnw.cmd{{else}}bash ./mvnw{{end}}'
+  WORKERS: '4'
+
+tasks:
+
+  app:
+    desc: Start Spring Boot training application
+    dir: java-qa-automation
+    cmds:
+      - '{{.MVN}} -f ../qa-training-app/pom.xml spring-boot:run'
+
+  test:
+    desc: Run all tests sequentially
+    dir: java-qa-automation
+    cmds:
+      - '{{.MVN}} clean test {{.CLI_ARGS}}'
+
+  parallel:
+    desc: Run tests in parallel
+    dir: java-qa-automation
+    cmds:
+      - '{{.MVN}} clean test -Pparallel "-Dworkers={{.WORKERS}}" {{.CLI_ARGS}}'
+
+  regression:
+    desc: Run API regression tests
+    dir: java-qa-automation
+    cmds:
+      - '{{.MVN}} clean test -Pparallel "-Dgroups=api"'
+
+  smoke:
+    desc: Run API smoke tests
+    dir: java-qa-automation
+    cmds:
+      - '{{.MVN}} clean test "-Dgroups=api & smoke"'
+
+  verify:
+    desc: Run tests and code formatting validation
+    dir: java-qa-automation
+    cmds:
+      - '{{.MVN}} clean verify -Pparallel'
+
+  format:
+    desc: Apply Spotless code formatting
+    dir: java-qa-automation
+    cmds:
+      - '{{.MVN}} spotless:apply'
+
+  report:
+    desc: Generate Allure HTML report
+    dir: java-qa-automation
+    cmds:
+      - '{{.MVN}} allure:report'
+
+  allure:
+    desc: Open Allure report in browser
+    dir: java-qa-automation
+    cmds:
+      - '{{.MVN}} allure:serve'
+
+  browsers:
+    desc: Install Playwright Chromium
+    dir: java-qa-automation
+    cmds:
+      - '{{.MVN}} exec:java "-Dexec.mainClass=com.microsoft.playwright.CLI" "-Dexec.classpathScope=test" "-Dexec.args=install chromium"'
