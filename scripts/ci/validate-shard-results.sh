@@ -5,6 +5,9 @@ shopt -s nullglob
 
 RESULTS_DIR="${1:?Missing results directory}"
 SHARD_COUNT="${2:?Missing shard count}"
+MANIFEST="${3:?Missing manifest path}"
+
+: > "$MANIFEST"
 
 total=0
 
@@ -73,6 +76,8 @@ for ((shard=1; shard<=SHARD_COUNT; shard++)); do
     echo "Shard $shard/$SHARD_COUNT: $count results (attempt $latest_attempt)"
 
     total=$((total + count))
+
+    printf '%s\n' "$latest_dir" >> "$MANIFEST"
 done
 
 echo "Total Allure test results: $total"

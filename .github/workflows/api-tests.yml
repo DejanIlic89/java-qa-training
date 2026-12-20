@@ -128,19 +128,6 @@ jobs:
           MAVEN_OUTCOME: ${{ steps.run_tests.outcome }}
         run: bash ../scripts/ci/write-run-metadata.sh
 
-      - name: Generate Allure report
-        if: ${{ !cancelled() && hashFiles('java-qa-automation/target/allure-results/*-result.json') != '' }}
-        run: bash ./mvnw -B -ntp allure:report
-
-      - name: Upload Allure report
-        if: ${{ !cancelled() && hashFiles('java-qa-automation/target/site/allure-maven-plugin/index.html') != '' }}
-        uses: actions/upload-artifact@v7
-        with:
-          name: allure-report-shard-${{ matrix.shard }}-attempt-${{ github.run_attempt }}
-          path: java-qa-automation/target/site/allure-maven-plugin/
-          retention-days: 7
-          if-no-files-found: error
-
       - name: Upload test diagnostics
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
@@ -161,18 +148,25 @@ jobs:
             "$RUNNER_TEMP/qa-training-app.pid"
 
   validate-shards:
-    name: Validate shard results
+    name: Aggregate Allure report
     needs: api-tests
     if: ${{ !cancelled() }}
 
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
           persist-credentials: false
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
 
       - name: Download shard diagnostics
         uses: actions/download-artifact@v8
@@ -181,12 +175,27 @@ jobs:
           path: downloaded-shards
           merge-multiple: false
 
-      - name: Inspect downloaded artifacts
-        run: |
-          find downloaded-shards -type f -name 'run-metadata.json'
-
       - name: Validate shard results
         run: |
           bash scripts/ci/validate-shard-results.sh \
             "downloaded-shards" \
-            "$SHARD_COUNT"
+            "$SHARD_COUNT" \
+            "selected-shards.txt"
+
+      - name: Collect Allure results
+        run: |
+          bash scripts/ci/collect-allure-results.sh \
+            "selected-shards.txt" \
+            "java-qa-automation/target/allure-results"
+
+      - name: Generate unified Allure report
+        working-directory: java-qa-automation
+        run: bash ./mvnw -B -ntp allure:report
+
+      - name: Upload unified Allure report
+        uses: actions/upload-artifact@v7
+        with:
+          name: allure-report-attempt-${{ github.run_attempt }}
+          path: java-qa-automation/target/site/allure-maven-plugin/
+          retention-days: 7
+          if-no-files-found: error
