@@ -12,7 +12,8 @@ public final class CleanupRegistryExtension implements ParameterResolver {
             ExtensionContext.Namespace.create(CleanupRegistryExtension.class);
 
     @Override
-    public boolean supportsParameter(ParameterContext parameterContext, ExtensionContext extensionContext) {
+    public boolean supportsParameter(
+            ParameterContext parameterContext, ExtensionContext extensionContext) {
 
         return parameterContext.getParameter().getType() == CleanupRegistry.class
                 && parameterContext.getDeclaringExecutable() instanceof Method
@@ -20,7 +21,8 @@ public final class CleanupRegistryExtension implements ParameterResolver {
     }
 
     @Override
-    public Object resolveParameter(ParameterContext parameterContext, ExtensionContext extensionContext) {
+    public Object resolveParameter(
+            ParameterContext parameterContext, ExtensionContext extensionContext) {
 
         return getOrCreate(extensionContext);
     }
@@ -28,6 +30,7 @@ public final class CleanupRegistryExtension implements ParameterResolver {
     static CleanupRegistry getOrCreate(ExtensionContext context) {
 
         return context.getStore(NAMESPACE)
-                .computeIfAbsent(CleanupRegistry.class, key -> new CleanupRegistry(), CleanupRegistry.class);
+                .computeIfAbsent(
+                        CleanupRegistry.class, key -> new CleanupRegistry(), CleanupRegistry.class);
     }
 }

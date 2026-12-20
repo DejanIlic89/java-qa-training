@@ -55,13 +55,14 @@ public class BookPriceTest {
                 "Delete book " + created.id(),
                 () -> app.books().deleteBook(created.id()).then().statusCode(204));
 
-        assertTrue(app.books()
-                .getBooks()
-                .then()
-                .statusCode(200)
-                .extract()
-                .jsonPath()
-                .getList("id", Long.class)
-                .contains(created.id()));
+        assertTrue(
+                app.books()
+                        .getBooks()
+                        .then()
+                        .statusCode(200)
+                        .extract()
+                        .jsonPath()
+                        .getList("id", Long.class)
+                        .contains(created.id()));
     }
 }

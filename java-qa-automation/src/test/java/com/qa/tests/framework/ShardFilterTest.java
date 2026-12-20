@@ -21,20 +21,25 @@ class ShardFilterTest {
     private static final UniqueId JUPITER_CLASS =
             UniqueId.forEngine("junit-jupiter").append("class", "com.qa.tests.books.BookApiTest");
 
-    private static final UniqueId CUCUMBER_FEATURE = UniqueId.forEngine("junit-platform-suite")
-            .append("suite", "com.qa.runners.RunCucumberTest")
-            .append("engine", "cucumber")
-            .append("feature", "classpath:features/books.feature");
+    private static final UniqueId CUCUMBER_FEATURE =
+            UniqueId.forEngine("junit-platform-suite")
+                    .append("suite", "com.qa.runners.RunCucumberTest")
+                    .append("engine", "cucumber")
+                    .append("feature", "classpath:features/books.feature");
 
     @Test
     void shouldIncludeTestsWhenShardingIsDisabled() {
         ShardFilter filter = new ShardFilter(1, 1);
 
-        assertTrue(filter.apply(descriptor(JUPITER_CLASS, TestDescriptor.Type.CONTAINER))
-                .included());
+        assertTrue(
+                filter.apply(descriptor(JUPITER_CLASS, TestDescriptor.Type.CONTAINER)).included());
 
-        assertTrue(filter.apply(descriptor(CUCUMBER_FEATURE.append("scenario", "10"), TestDescriptor.Type.TEST))
-                .included());
+        assertTrue(
+                filter.apply(
+                                descriptor(
+                                        CUCUMBER_FEATURE.append("scenario", "10"),
+                                        TestDescriptor.Type.TEST))
+                        .included());
     }
 
     @Test
@@ -58,9 +63,11 @@ class ShardFilterTest {
         TestDescriptor testClass = descriptor(JUPITER_CLASS, TestDescriptor.Type.CONTAINER);
 
         TestDescriptor firstMethod =
-                descriptor(JUPITER_CLASS.append("method", "createBook()"), TestDescriptor.Type.TEST);
+                descriptor(
+                        JUPITER_CLASS.append("method", "createBook()"), TestDescriptor.Type.TEST);
 
-        TestDescriptor secondMethod = descriptor(JUPITER_CLASS.append("method", "getBook()"), TestDescriptor.Type.TEST);
+        TestDescriptor secondMethod =
+                descriptor(JUPITER_CLASS.append("method", "getBook()"), TestDescriptor.Type.TEST);
 
         assertEquals(assignedShards(testClass, 4), assignedShards(firstMethod, 4));
 
@@ -72,9 +79,12 @@ class ShardFilterTest {
         Set<Integer> usedShards = new HashSet<>();
 
         for (int line = 11; line <= 18; line++) {
-            TestDescriptor scenario = descriptor(
-                    CUCUMBER_FEATURE.append("scenario", "8").append("example", String.valueOf(line)),
-                    TestDescriptor.Type.TEST);
+            TestDescriptor scenario =
+                    descriptor(
+                            CUCUMBER_FEATURE
+                                    .append("scenario", "8")
+                                    .append("example", String.valueOf(line)),
+                            TestDescriptor.Type.TEST);
 
             List<Integer> owners = assignedShards(scenario, 4);
 
@@ -97,8 +107,7 @@ class ShardFilterTest {
     private static List<Integer> assignedShards(TestDescriptor descriptor, int shardCount) {
 
         return IntStream.rangeClosed(1, shardCount)
-                .filter(index ->
-                        new ShardFilter(shardCount, index).apply(descriptor).included())
+                .filter(index -> new ShardFilter(shardCount, index).apply(descriptor).included())
                 .boxed()
                 .toList();
     }

@@ -26,14 +26,18 @@ public final class BookstorePage {
 
         this.priceInput = page.getByLabel("Price");
 
-        this.addBookButton = page.getByRole(
-                AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Add book").setExact(true));
+        this.addBookButton =
+                page.getByRole(
+                        AriaRole.BUTTON,
+                        new Page.GetByRoleOptions().setName("Add book").setExact(true));
 
-        this.refreshButton = page.getByRole(
-                AriaRole.BUTTON,
-                new Page.GetByRoleOptions().setName("Refresh books").setExact(true));
+        this.refreshButton =
+                page.getByRole(
+                        AriaRole.BUTTON,
+                        new Page.GetByRoleOptions().setName("Refresh books").setExact(true));
 
-        this.booksTable = page.getByRole(AriaRole.TABLE, new Page.GetByRoleOptions().setName("Books"));
+        this.booksTable =
+                page.getByRole(AriaRole.TABLE, new Page.GetByRoleOptions().setName("Books"));
 
         this.statusMessage = page.getByRole(AriaRole.STATUS);
     }

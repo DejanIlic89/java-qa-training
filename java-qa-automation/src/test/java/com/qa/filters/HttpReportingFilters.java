@@ -27,14 +27,16 @@ public final class HttpReportingFilters {
 
     private static Filter fullReporting() {
         return new AllureRestAssured()
-                .configureHttpExchange(exchange -> exchange.redactHeader("Authorization")
-                        .redactHeader("Proxy-Authorization")
-                        .redactHeader("X-Api-Key")
-                        .redactHeader("Cookie")
-                        .redactHeader("Set-Cookie")
-                        .redactCookie("SESSION")
-                        .redactCookie("JSESSIONID")
-                        .setMaxBodySize(64 * 1024));
+                .configureHttpExchange(
+                        exchange ->
+                                exchange.redactHeader("Authorization")
+                                        .redactHeader("Proxy-Authorization")
+                                        .redactHeader("X-Api-Key")
+                                        .redactHeader("Cookie")
+                                        .redactHeader("Set-Cookie")
+                                        .redactCookie("SESSION")
+                                        .redactCookie("JSESSIONID")
+                                        .setMaxBodySize(64 * 1024));
     }
 
     private static Response summaryReporting(
@@ -53,12 +55,14 @@ public final class HttpReportingFilters {
 
         long duration = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start);
 
-        String summary = """
+        String summary =
+                """
                 Method: %s
                 Endpoint: %s
                 Status: %d
                 Duration: %d ms
-                """.formatted(method, route, response.getStatusCode(), duration);
+                """
+                        .formatted(method, route, response.getStatusCode(), duration);
 
         Allure.attachment("HTTP " + method + " " + route, "text/plain", summary);
 

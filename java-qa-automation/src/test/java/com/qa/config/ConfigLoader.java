@@ -22,23 +22,30 @@ public final class ConfigLoader {
         Properties properties = loadProperties(env);
 
         String apiBaseUrl =
-                first(System.getProperty("baseUrl"), System.getenv("API_BASE_URL"), properties.getProperty("base.url"));
+                first(
+                        System.getProperty("baseUrl"),
+                        System.getenv("API_BASE_URL"),
+                        properties.getProperty("base.url"));
 
         if (apiBaseUrl == null) {
             throw new IllegalStateException("Set API_BASE_URL or -DbaseUrl");
         }
 
-        int connectionTimeout = Integer.parseInt(first(
-                System.getProperty("connectionTimeout"),
-                System.getenv("API_CONNECTION_TIMEOUT"),
-                properties.getProperty("connection.timeout"),
-                "5000"));
+        int connectionTimeout =
+                Integer.parseInt(
+                        first(
+                                System.getProperty("connectionTimeout"),
+                                System.getenv("API_CONNECTION_TIMEOUT"),
+                                properties.getProperty("connection.timeout"),
+                                "5000"));
 
-        int readTimeout = Integer.parseInt(first(
-                System.getProperty("readTimeout"),
-                System.getenv("API_READ_TIMEOUT"),
-                properties.getProperty("read.timeout"),
-                "10000"));
+        int readTimeout =
+                Integer.parseInt(
+                        first(
+                                System.getProperty("readTimeout"),
+                                System.getenv("API_READ_TIMEOUT"),
+                                properties.getProperty("read.timeout"),
+                                "10000"));
 
         UiConfig uiConfig = loadUiConfig(properties, apiBaseUrl);
 
@@ -47,41 +54,51 @@ public final class ConfigLoader {
 
     private static UiConfig loadUiConfig(Properties properties, String apiBaseUrl) {
 
-        String baseUrl = first(
-                System.getProperty("ui.baseUrl"),
-                System.getenv("UI_BASE_URL"),
-                properties.getProperty("ui.base.url"),
-                apiBaseUrl);
+        String baseUrl =
+                first(
+                        System.getProperty("ui.baseUrl"),
+                        System.getenv("UI_BASE_URL"),
+                        properties.getProperty("ui.base.url"),
+                        apiBaseUrl);
 
-        String browser = first(
-                System.getProperty("ui.browser"),
-                System.getenv("UI_BROWSER"),
-                properties.getProperty("ui.browser"),
-                "chromium");
+        String browser =
+                first(
+                        System.getProperty("ui.browser"),
+                        System.getenv("UI_BROWSER"),
+                        properties.getProperty("ui.browser"),
+                        "chromium");
 
-        boolean headless = parseBoolean(first(
-                System.getProperty("ui.headless"),
-                System.getenv("UI_HEADLESS"),
-                properties.getProperty("ui.headless"),
-                "true"));
+        boolean headless =
+                parseBoolean(
+                        first(
+                                System.getProperty("ui.headless"),
+                                System.getenv("UI_HEADLESS"),
+                                properties.getProperty("ui.headless"),
+                                "true"));
 
-        int timeout = Integer.parseInt(first(
-                System.getProperty("ui.timeout"),
-                System.getenv("UI_TIMEOUT"),
-                properties.getProperty("ui.timeout"),
-                "30000"));
+        int timeout =
+                Integer.parseInt(
+                        first(
+                                System.getProperty("ui.timeout"),
+                                System.getenv("UI_TIMEOUT"),
+                                properties.getProperty("ui.timeout"),
+                                "30000"));
 
-        int viewportWidth = Integer.parseInt(first(
-                System.getProperty("ui.viewport.width"),
-                System.getenv("UI_VIEWPORT_WIDTH"),
-                properties.getProperty("ui.viewport.width"),
-                "1280"));
+        int viewportWidth =
+                Integer.parseInt(
+                        first(
+                                System.getProperty("ui.viewport.width"),
+                                System.getenv("UI_VIEWPORT_WIDTH"),
+                                properties.getProperty("ui.viewport.width"),
+                                "1280"));
 
-        int viewportHeight = Integer.parseInt(first(
-                System.getProperty("ui.viewport.height"),
-                System.getenv("UI_VIEWPORT_HEIGHT"),
-                properties.getProperty("ui.viewport.height"),
-                "720"));
+        int viewportHeight =
+                Integer.parseInt(
+                        first(
+                                System.getProperty("ui.viewport.height"),
+                                System.getenv("UI_VIEWPORT_HEIGHT"),
+                                properties.getProperty("ui.viewport.height"),
+                                "720"));
 
         return new UiConfig(
                 baseUrl,

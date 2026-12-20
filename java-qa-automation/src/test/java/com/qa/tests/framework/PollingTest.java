@@ -24,26 +24,32 @@ class PollingTest {
         server.start();
 
         try {
-            server.stubFor(get(urlEqualTo("/jobs/42"))
-                    .inScenario("job")
-                    .whenScenarioStateIs(STARTED)
-                    .willSetStateTo("done")
-                    .willReturn(okJson("{\"status\":\"PROCESSING\"}")));
+            server.stubFor(
+                    get(urlEqualTo("/jobs/42"))
+                            .inScenario("job")
+                            .whenScenarioStateIs(STARTED)
+                            .willSetStateTo("done")
+                            .willReturn(okJson("{\"status\":\"PROCESSING\"}")));
 
-            server.stubFor(get(urlEqualTo("/jobs/42"))
-                    .inScenario("job")
-                    .whenScenarioStateIs("done")
-                    .willReturn(okJson("{\"status\":\"COMPLETED\"}")));
+            server.stubFor(
+                    get(urlEqualTo("/jobs/42"))
+                            .inScenario("job")
+                            .whenScenarioStateIs("done")
+                            .willReturn(okJson("{\"status\":\"COMPLETED\"}")));
 
-            var factory = new RequestSpecFactory(new EnvironmentConfig("mock", server.baseUrl(), 2000, 2000));
+            var factory =
+                    new RequestSpecFactory(
+                            new EnvironmentConfig("mock", server.baseUrl(), 2000, 2000));
 
             await().atMost(Duration.ofSeconds(8))
                     .pollInterval(Duration.ofMillis(300))
-                    .untilAsserted(() -> given().spec(factory.create())
-                            .get("/jobs/42")
-                            .then()
-                            .statusCode(200)
-                            .body("status", equalTo("COMPLETED")));
+                    .untilAsserted(
+                            () ->
+                                    given().spec(factory.create())
+                                            .get("/jobs/42")
+                                            .then()
+                                            .statusCode(200)
+                                            .body("status", equalTo("COMPLETED")));
 
             server.verify(2, getRequestedFor(urlEqualTo("/jobs/42")));
 

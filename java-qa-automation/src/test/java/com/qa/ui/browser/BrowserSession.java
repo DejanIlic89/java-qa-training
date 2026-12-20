@@ -39,18 +39,22 @@ public final class BrowserSession {
 
         cleanup.register("Close Playwright", playwright::close);
 
-        BrowserType browserType = switch (config.browser()) {
-            case CHROMIUM -> playwright.chromium();
-            case FIREFOX -> playwright.firefox();
-            case WEBKIT -> playwright.webkit();
-        };
+        BrowserType browserType =
+                switch (config.browser()) {
+                    case CHROMIUM -> playwright.chromium();
+                    case FIREFOX -> playwright.firefox();
+                    case WEBKIT -> playwright.webkit();
+                };
 
-        Browser browser = browserType.launch(new BrowserType.LaunchOptions().setHeadless(config.headless()));
+        Browser browser =
+                browserType.launch(new BrowserType.LaunchOptions().setHeadless(config.headless()));
 
         cleanup.register("Close browser", browser::close);
 
-        BrowserContext context = browser.newContext(
-                new Browser.NewContextOptions().setViewportSize(config.viewportWidth(), config.viewportHeight()));
+        BrowserContext context =
+                browser.newContext(
+                        new Browser.NewContextOptions()
+                                .setViewportSize(config.viewportWidth(), config.viewportHeight()));
 
         cleanup.register("Close browser context", context::close);
 

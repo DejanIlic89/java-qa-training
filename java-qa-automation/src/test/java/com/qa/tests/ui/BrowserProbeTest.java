@@ -17,7 +17,8 @@ public class BrowserProbeTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"Bookstore", "Invoice management"})
-    void shouldLaunchIsolatedBrowser(String heading, BrowserSession browser, BrowserSession sameBrowser) {
+    void shouldLaunchIsolatedBrowser(
+            String heading, BrowserSession browser, BrowserSession sameBrowser) {
 
         assertSame(browser, sameBrowser);
 
@@ -31,6 +32,8 @@ public class BrowserProbeTest {
 
         System.out.printf(
                 "Thread: %s | Session: %d | Page: %d%n",
-                Thread.currentThread().getName(), System.identityHashCode(browser), System.identityHashCode(page));
+                Thread.currentThread().getName(),
+                System.identityHashCode(browser),
+                System.identityHashCode(page));
     }
 }

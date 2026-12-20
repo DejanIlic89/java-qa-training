@@ -19,7 +19,8 @@ public final class ShardFilter implements PostDiscoveryFilter {
 
     public ShardFilter(int shardCount, int shardIndex) {
         if (shardCount < 1 || shardIndex < 1 || shardIndex > shardCount) {
-            throw new IllegalArgumentException("Invalid shard configuration: " + shardIndex + "/" + shardCount);
+            throw new IllegalArgumentException(
+                    "Invalid shard configuration: " + shardIndex + "/" + shardCount);
         }
 
         this.shardCount = shardCount;

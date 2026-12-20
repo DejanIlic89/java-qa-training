@@ -14,7 +14,8 @@ public final class BrowserSessionExtension implements ParameterResolver {
             ExtensionContext.Namespace.create(BrowserSessionExtension.class);
 
     @Override
-    public boolean supportsParameter(ParameterContext parameterContext, ExtensionContext extensionContext) {
+    public boolean supportsParameter(
+            ParameterContext parameterContext, ExtensionContext extensionContext) {
 
         return parameterContext.getParameter().getType() == BrowserSession.class
                 && parameterContext.getDeclaringExecutable() instanceof Method
@@ -22,7 +23,8 @@ public final class BrowserSessionExtension implements ParameterResolver {
     }
 
     @Override
-    public Object resolveParameter(ParameterContext parameterContext, ExtensionContext extensionContext) {
+    public Object resolveParameter(
+            ParameterContext parameterContext, ExtensionContext extensionContext) {
 
         CleanupRegistry cleanup = CleanupRegistryExtension.getOrCreate(extensionContext);
 

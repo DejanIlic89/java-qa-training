@@ -26,20 +26,26 @@ public final class AllureEnvironmentListener implements TestExecutionListener {
         addExecutionSettings(properties, config, "Jupiter", "junit.jupiter");
         addExecutionSettings(properties, config, "Cucumber", "cucumber");
 
-        properties.setProperty("HTTP_Reporting", Boolean.getBoolean("api.reporting.full") ? "full" : "summary");
+        properties.setProperty(
+                "HTTP_Reporting", Boolean.getBoolean("api.reporting.full") ? "full" : "summary");
 
-        Path resultsDirectory = Path.of(System.getProperty("allure.results.directory", "target/allure-results"));
+        Path resultsDirectory =
+                Path.of(System.getProperty("allure.results.directory", "target/allure-results"));
 
         try {
             Files.createDirectories(resultsDirectory);
 
-            try (var output = Files.newOutputStream(resultsDirectory.resolve("environment.properties"))) {
+            try (var output =
+                    Files.newOutputStream(resultsDirectory.resolve("environment.properties"))) {
                 properties.store(output, "Test run environment");
             }
 
         } catch (IOException e) {
             System.getLogger(getClass().getName())
-                    .log(System.Logger.Level.WARNING, "Could not write Allure environment metadata", e);
+                    .log(
+                            System.Logger.Level.WARNING,
+                            "Could not write Allure environment metadata",
+                            e);
         }
     }
 
@@ -50,9 +56,11 @@ public final class AllureEnvironmentListener implements TestExecutionListener {
 
         boolean parallel = config.getBoolean(parallelPrefix + "enabled").orElse(false);
 
-        String workers = parallel
-                ? config.get(parallelPrefix + "config.fixed.parallelism").orElse("not specified")
-                : "1";
+        String workers =
+                parallel
+                        ? config.get(parallelPrefix + "config.fixed.parallelism")
+                                .orElse("not specified")
+                        : "1";
 
         properties.setProperty(engine + "_Parallel", Boolean.toString(parallel));
         properties.setProperty(engine + "_Workers", workers);

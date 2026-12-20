@@ -18,7 +18,11 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 @Tag("ui")
-@ExtendWith({FrameworkComponentsExtension.class, CleanupRegistryExtension.class, BrowserSessionExtension.class})
+@ExtendWith({
+    FrameworkComponentsExtension.class,
+    CleanupRegistryExtension.class,
+    BrowserSessionExtension.class
+})
 public class BookstoreUiTest {
 
     private final FrameworkComponents app;

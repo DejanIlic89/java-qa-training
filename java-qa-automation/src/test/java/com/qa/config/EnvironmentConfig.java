@@ -6,7 +6,8 @@ import java.util.Objects;
 public record EnvironmentConfig(
         String environment, String baseUrl, int connectionTimeout, int readTimeout, UiConfig ui) {
 
-    public EnvironmentConfig(String environment, String baseUrl, int connectionTimeout, int readTimeout) {
+    public EnvironmentConfig(
+            String environment, String baseUrl, int connectionTimeout, int readTimeout) {
 
         this(
                 environment,

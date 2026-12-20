@@ -22,6 +22,10 @@ public final class BookWorkflow {
     }
 
     public BookResponse retrieve(long id) {
-        return client.getBook(id).then().spec(ResponseSpecs.json(200)).extract().as(BookResponse.class);
+        return client.getBook(id)
+                .then()
+                .spec(ResponseSpecs.json(200))
+                .extract()
+                .as(BookResponse.class);
     }
 }

@@ -3,7 +3,12 @@ package com.qa.config;
 import java.util.Objects;
 
 public record UiConfig(
-        String baseUrl, BrowserEngine browser, boolean headless, int timeout, int viewportWidth, int viewportHeight) {
+        String baseUrl,
+        BrowserEngine browser,
+        boolean headless,
+        int timeout,
+        int viewportWidth,
+        int viewportHeight) {
 
     public UiConfig {
 
