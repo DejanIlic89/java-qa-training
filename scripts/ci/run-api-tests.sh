@@ -39,8 +39,11 @@ args=(
     "-Dshard.index=$SHARD_INDEX"
     "-Dshard.count=$SHARD_COUNT"
     "-Dsurefire.rerunFailingTestsCount=$RETRIES"
-    "-Dsurefire.failOnFlakeCount=1"
 )
+
+if (( RETRIES > 0 )); then
+    args+=("-Dsurefire.failOnFlakeCount=1")
+fi
 
 if (( SHARD_COUNT > 1 )); then
     args+=("-DfailIfNoTests=false")
