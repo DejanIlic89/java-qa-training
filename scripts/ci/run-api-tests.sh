@@ -4,6 +4,22 @@ set -euo pipefail
 
 WORKERS="${1:?Missing worker count}"
 SUITE="${2:?Missing test suite}"
+SHARD_INDEX="${3:-1}"
+SHARD_COUNT="${4:-1}"
+
+case "$SHARD_COUNT" in
+    1|2|4|8) ;;
+    *)
+        echo "Unsupported shard count: $SHARD_COUNT"
+        exit 1
+        ;;
+esac
+
+if [[ ! "$SHARD_INDEX" =~ ^[1-9][0-9]*$ ]] ||
+   (( SHARD_INDEX > SHARD_COUNT )); then
+    echo "Invalid shard: $SHARD_INDEX/$SHARD_COUNT"
+    exit 1
+fi
 
 args=(
     -B
@@ -11,11 +27,17 @@ args=(
     clean
     verify
     "-Dapi.reporting.full=false"
+    "-Dshard.index=$SHARD_INDEX"
+    "-Dshard.count=$SHARD_COUNT"
 )
+
+if (( SHARD_COUNT > 1 )); then
+    args+=("-DfailIfNoTests=false")
+fi
 
 case "$WORKERS" in
     1)
-        echo "Running tests sequentially"
+        echo "Running sequentially"
         ;;
     2|4|8)
         args+=(-Pparallel "-Dworkers=$WORKERS")
@@ -45,12 +67,13 @@ case "$SUITE" in
         args+=("-Dgroups=framework")
         ;;
     *)
-        echo "Unsupported test suite: $SUITE"
+        echo "Unsupported suite: $SUITE"
         exit 1
         ;;
 esac
 
-echo "Test suite: $SUITE"
+echo "Suite: $SUITE"
 echo "Workers: $WORKERS"
+echo "Shard: $SHARD_INDEX/$SHARD_COUNT"
 
 exec bash ./mvnw "${args[@]}"

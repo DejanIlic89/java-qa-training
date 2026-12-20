@@ -15,6 +15,8 @@ jq -n \
     --arg runId "$GITHUB_RUN_ID" \
     --argjson runNumber "$GITHUB_RUN_NUMBER" \
     --argjson runAttempt "$GITHUB_RUN_ATTEMPT" \
+    --argjson shardIndex "$SHARD_INDEX" \
+    --argjson shardCount "$SHARD_COUNT" \
     --arg workflow "$GITHUB_WORKFLOW" \
     --arg event "$GITHUB_EVENT_NAME" \
     --arg branch "${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}" \
@@ -28,6 +30,8 @@ jq -n \
     '{
         schemaVersion: 1,
         repository: $repository,
+        shardIndex: $shardIndex,
+        shardCount: $shardCount,
         runId: $runId,
         runNumber: $runNumber,
         runAttempt: $runAttempt,
@@ -48,7 +52,7 @@ if [[ -d "$ALLURE_DIR" ]]; then
         name: "GitHub Actions",
         type: "github",
         buildOrder: .runNumber,
-        buildName: "Run #\(.runNumber) - Attempt \(.runAttempt) - \(.suite)",
+        buildName: "Run #\(.runNumber) - Attempt \(.runAttempt) - Shard \(.shardIndex)/\(.shardCount)",
         buildUrl: .runUrl,
         reportName: "API Automation - \(.suite)"
     }' "$METADATA_FILE" > "$ALLURE_DIR/executor.json"
