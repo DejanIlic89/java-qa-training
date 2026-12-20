@@ -80,6 +80,7 @@ jq -n \
 printf '%s\n' \
     "Test.Environment=$TEST_ENV" \
     "Test.Suite=$SUITE" \
+    "Test.Retries=$TEST_RETRIES" \
     "Shard.Count=$SHARD_COUNT" \
     "Workers.Per.Runner=$WORKERS" \
     "Git.Commit=$GITHUB_SHA" \
