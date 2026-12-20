@@ -2,8 +2,10 @@ package com.qa.ui.pages;
 
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
+import com.microsoft.playwright.Response;
 import com.microsoft.playwright.options.AriaRole;
 import com.qa.models.request.BookRequest;
+import java.net.URI;
 
 public final class BookstorePage {
 
@@ -46,12 +48,16 @@ public final class BookstorePage {
         page.navigate(baseUrl + "/bookstore/index.html");
     }
 
-    public void addBook(BookRequest request) {
+    public Response addBook(BookRequest request) {
         titleInput.fill(request.title());
         authorInput.fill(request.author());
         priceInput.fill(request.price().toPlainString());
 
-        addBookButton.click();
+        return page.waitForResponse(
+                response ->
+                        "POST".equals(response.request().method())
+                                && URI.create(response.url()).getPath().endsWith("/books"),
+                addBookButton::click);
     }
 
     public void refreshBooks() {
