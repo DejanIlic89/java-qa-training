@@ -17,6 +17,7 @@ jq -n \
     --argjson runAttempt "$GITHUB_RUN_ATTEMPT" \
     --argjson shardIndex "$SHARD_INDEX" \
     --argjson shardCount "$SHARD_COUNT" \
+    --argjson retries "$TEST_RETRIES" \
     --arg workflow "$GITHUB_WORKFLOW" \
     --arg event "$GITHUB_EVENT_NAME" \
     --arg branch "${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}" \
@@ -42,6 +43,7 @@ jq -n \
         suite: $suite,
         workers: $workers,
         environment: $environment,
+        retries: $retries,
         mavenOutcome: $outcome,
         runUrl: $runUrl,
         generatedAt: $generatedAt

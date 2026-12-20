@@ -6,6 +6,7 @@ WORKERS="${1:?Missing worker count}"
 SUITE="${2:?Missing test suite}"
 SHARD_INDEX="${3:-1}"
 SHARD_COUNT="${4:-1}"
+RETRIES="${5:-0}"
 
 case "$SHARD_COUNT" in
     1|2|4|8) ;;
@@ -21,6 +22,14 @@ if [[ ! "$SHARD_INDEX" =~ ^[1-9][0-9]*$ ]] ||
     exit 1
 fi
 
+case "$RETRIES" in
+    0|1|2) ;;
+    *)
+        echo "Unsupported retry count: $RETRIES"
+        exit 1
+        ;;
+esac
+
 args=(
     -B
     -ntp
@@ -29,6 +38,8 @@ args=(
     "-Dapi.reporting.full=false"
     "-Dshard.index=$SHARD_INDEX"
     "-Dshard.count=$SHARD_COUNT"
+    "-Dsurefire.rerunFailingTestsCount=$RETRIES"
+    "-Dsurefire.failOnFlakeCount=1"
 )
 
 if (( SHARD_COUNT > 1 )); then
@@ -75,5 +86,6 @@ esac
 echo "Suite: $SUITE"
 echo "Workers: $WORKERS"
 echo "Shard: $SHARD_INDEX/$SHARD_COUNT"
+echo "Retries: $RETRIES"
 
 exec bash ./mvnw "${args[@]}"

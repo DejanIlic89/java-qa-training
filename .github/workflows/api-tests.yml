@@ -42,6 +42,16 @@ on:
           - '4'
           - '8'
 
+      retries:
+        description: 'Additional attempts for failed tests'
+        required: true
+        default: '0'
+        type: choice
+        options:
+          - '0'
+          - '1'
+          - '2'
+
 permissions:
   contents: read
 
@@ -57,6 +67,7 @@ env:
   WORKERS: ${{ inputs.workers || '4' }}
   SUITE: ${{ inputs.suite || 'full' }}
   SHARD_COUNT: ${{ inputs.shards || '1' }}
+  TEST_RETRIES: ${{ inputs.retries || '0' }}
 
 jobs:
   api-tests:
@@ -120,7 +131,8 @@ jobs:
             "$WORKERS" \
             "$SUITE" \
             "$SHARD_INDEX" \
-            "$SHARD_COUNT"
+            "$SHARD_COUNT" \
+            "$TEST_RETRIES"
 
       - name: Generate CI run metadata
         if: ${{ !cancelled() && (steps.run_tests.outcome == 'success' || steps.run_tests.outcome == 'failure') }}
