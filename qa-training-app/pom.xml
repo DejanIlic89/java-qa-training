@@ -13,7 +13,7 @@
     <properties>
         <java.version>21</java.version>
         <spotless.version>3.12.0</spotless.version>
-        <palantir.version>2.103.0</palantir.version>
+        <google-java-format.version>1.25.2</google-java-format.version>
         <maven-enforcer.version>3.7.0</maven-enforcer.version>
     </properties>
     <dependencies>
@@ -48,10 +48,10 @@
 
                 <configuration>
                     <java>
-                        <palantirJavaFormat>
-                            <version>${palantir.version}</version>
-                            <style>PALANTIR</style>
-                        </palantirJavaFormat>
+                        <googleJavaFormat>
+                            <version>${google-java-format.version}</version>
+                            <style>AOSP</style>
+                        </googleJavaFormat>
 
                         <removeUnusedImports/>
                         <trimTrailingWhitespace/>

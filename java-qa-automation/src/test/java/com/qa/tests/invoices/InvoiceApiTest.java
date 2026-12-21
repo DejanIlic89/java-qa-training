@@ -35,7 +35,12 @@ public class InvoiceApiTest {
         var request = InvoiceData.withTotal(new BigDecimal("100.00"));
 
         InvoiceResponse created =
-                app.invoices().create(request).then().statusCode(201).extract().as(InvoiceResponse.class);
+                app.invoices()
+                        .create(request)
+                        .then()
+                        .statusCode(201)
+                        .extract()
+                        .as(InvoiceResponse.class);
 
         long invoiceId = created.id();
 
@@ -44,28 +49,35 @@ public class InvoiceApiTest {
                 () -> app.invoices().delete(invoiceId).then().statusCode(anyOf(is(204), is(404))));
 
         InvoiceResponse read =
-                app.invoices().get(invoiceId).then().statusCode(200).extract().as(InvoiceResponse.class);
+                app.invoices()
+                        .get(invoiceId)
+                        .then()
+                        .statusCode(200)
+                        .extract()
+                        .as(InvoiceResponse.class);
 
         assertEquals(created.id(), read.id());
         assertEquals(request.contactId(), read.contactId());
         assertEquals(0, read.total().compareTo(request.total()));
 
-        InvoiceResponse changed = app.invoices()
-                .patch(invoiceId, Map.of("total", new BigDecimal("120.00")))
-                .then()
-                .statusCode(200)
-                .extract()
-                .as(InvoiceResponse.class);
+        InvoiceResponse changed =
+                app.invoices()
+                        .patch(invoiceId, Map.of("total", new BigDecimal("120.00")))
+                        .then()
+                        .statusCode(200)
+                        .extract()
+                        .as(InvoiceResponse.class);
 
         assertEquals("CHF", changed.currency());
         assertEquals(0, changed.total().compareTo(new BigDecimal("120.00")));
 
-        InvoiceResponse currencyChanged = app.invoices()
-                .patch(invoiceId, Map.of("currency", "EUR"))
-                .then()
-                .statusCode(200)
-                .extract()
-                .as(InvoiceResponse.class);
+        InvoiceResponse currencyChanged =
+                app.invoices()
+                        .patch(invoiceId, Map.of("currency", "EUR"))
+                        .then()
+                        .statusCode(200)
+                        .extract()
+                        .as(InvoiceResponse.class);
 
         assertEquals("EUR", currencyChanged.currency());
         assertEquals(0, currencyChanged.total().compareTo(changed.total()));
@@ -81,9 +93,6 @@ public class InvoiceApiTest {
     @ParameterizedTest
     @ValueSource(strings = {"0", "-0.01"})
     void shouldRejectNonPositiveTotal(String total) {
-        app.invoices()
-                .create(InvoiceData.withTotal(new BigDecimal(total)))
-                .then()
-                .statusCode(400);
+        app.invoices().create(InvoiceData.withTotal(new BigDecimal(total))).then().statusCode(400);
     }
 }

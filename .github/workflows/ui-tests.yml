@@ -1,0 +1,237 @@
+name: UI Automation Tests
+
+on:
+  pull_request:
+    branches: [main]
+
+  push:
+    branches:
+      - main
+
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: 'Test suite to execute'
+        required: true
+        default: 'full'
+        type: choice
+        options:
+          - full
+          - books
+
+      workers:
+        description: 'Number of workers per runner'
+        required: true
+        default: '2'
+        type: choice
+        options:
+          - '1'
+          - '2'
+          - '4'
+
+      shards:
+        description: 'Number of distributed test shards'
+        required: true
+        default: '2'
+        type: choice
+        options:
+          - '1'
+          - '2'
+          - '4'
+          - '8'
+
+      retries:
+        description: 'Additional attempts for failed tests'
+        required: true
+        default: '0'
+        type: choice
+        options:
+          - '0'
+          - '1'
+          - '2'
+
+      video:
+        description: 'Record video and retain on failure'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  APP_DIR: qa-training-app
+  APP_JAR: qa-training-app-1.0-SNAPSHOT.jar
+
+  TEST_TYPE: UI
+  TEST_ENV: local
+
+  API_BASE_URL: http://127.0.0.1:8080
+  UI_BASE_URL: http://127.0.0.1:8080
+
+  UI_BROWSER: chromium
+  UI_HEADLESS: 'true'
+  UI_VIDEO_ENABLED: ${{ inputs.video && 'true' || 'false' }}
+
+  WORKERS: ${{ inputs.workers || '2' }}
+  SUITE: ${{ inputs.suite || 'full' }}
+  SHARD_COUNT: ${{ inputs.shards || '2' }}
+  TEST_RETRIES: ${{ inputs.retries || '0' }}
+
+jobs:
+  ui-tests:
+    name: UI Shard ${{ matrix.shard }}/${{ inputs.shards || '2' }}
+
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON('{"1":[1],"2":[1,2],"4":[1,2,3,4],"8":[1,2,3,4,5,6,7,8]}')[inputs.shards || '2'] }}
+
+    env:
+      SHARD_INDEX: ${{ matrix.shard }}
+
+    defaults:
+      run:
+        shell: bash
+        working-directory: java-qa-automation
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Build training application
+        run: |
+          bash ./mvnw \
+            -B -ntp \
+            -f "../$APP_DIR/pom.xml" \
+            clean package
+
+      - name: Install Playwright Chromium
+        run: |
+          bash ./mvnw \
+            -B -ntp \
+            test-compile exec:java \
+            "-Dexec.mainClass=com.microsoft.playwright.CLI" \
+            "-Dexec.classpathScope=test" \
+            "-Dexec.args=install --with-deps chromium"
+
+      - name: Start training application
+        id: start_app
+        run: |
+          bash ../scripts/ci/start-app.sh \
+            "../$APP_DIR/target/$APP_JAR" \
+            "$RUNNER_TEMP/qa-training-app.log" \
+            "$RUNNER_TEMP/qa-training-app.pid"
+
+      - name: Wait for application readiness
+        run: |
+          bash ../scripts/ci/wait-for-api.sh \
+            "$API_BASE_URL/books" \
+            "$RUNNER_TEMP/qa-training-app.log" \
+            "$RUNNER_TEMP/qa-training-app.pid"
+
+      - name: Run UI automation tests
+        id: run_tests
+        run: |
+          bash ../scripts/ci/run-tests.sh \
+            "$WORKERS" \
+            "$SUITE" \
+            "$SHARD_INDEX" \
+            "$SHARD_COUNT" \
+            "$TEST_RETRIES"
+
+      - name: Generate CI run metadata
+        if: ${{ !cancelled() && (steps.run_tests.outcome == 'success' || steps.run_tests.outcome == 'failure') }}
+        env:
+          MAVEN_OUTCOME: ${{ steps.run_tests.outcome }}
+        run: bash ../scripts/ci/write-run-metadata.sh
+
+      - name: Upload UI test diagnostics
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: ui-test-diagnostics-shard-${{ matrix.shard }}-attempt-${{ github.run_attempt }}
+          retention-days: 7
+          if-no-files-found: warn
+          path: |
+            java-qa-automation/target/allure-results/
+            java-qa-automation/target/surefire-reports/
+            java-qa-automation/target/ci/
+            java-qa-automation/target/playwright-traces/
+            java-qa-automation/target/playwright-videos/failed/
+            ${{ runner.temp }}/qa-training-app.log
+
+      - name: Stop training application
+        if: ${{ always() && steps.start_app.outcome == 'success' }}
+        run: |
+          bash ../scripts/ci/stop-app.sh \
+            "$RUNNER_TEMP/qa-training-app.pid"
+
+  validate-shards:
+    name: Aggregate UI Allure report
+    needs: ui-tests
+    if: ${{ !cancelled() }}
+
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Download UI shard diagnostics
+        uses: actions/download-artifact@v8
+        with:
+          pattern: ui-test-diagnostics-shard-*
+          path: downloaded-shards
+          merge-multiple: false
+
+      - name: Validate shard results
+        run: |
+          bash scripts/ci/validate-shard-results.sh \
+            "downloaded-shards" \
+            "$SHARD_COUNT" \
+            "selected-shards.txt"
+
+      - name: Collect Allure results
+        run: |
+          bash scripts/ci/collect-allure-results.sh \
+            "selected-shards.txt" \
+            "java-qa-automation/target/allure-results"
+
+      - name: Generate unified Allure report
+        working-directory: java-qa-automation
+        run: bash ./mvnw -B -ntp allure:report
+
+      - name: Upload unified UI Allure report
+        uses: actions/upload-artifact@v7
+        with:
+          name: ui-allure-report-attempt-${{ github.run_attempt }}
+          path: java-qa-automation/target/site/allure-maven-plugin/
+          retention-days: 7
+          if-no-files-found: error

@@ -33,9 +33,11 @@ class CleanupRegistryTest {
 
         registry.register("Delete book", () -> executionOrder.add("book"));
 
-        registry.register("Delete invoice", () -> {
-            throw new IllegalStateException("API unavailable");
-        });
+        registry.register(
+                "Delete invoice",
+                () -> {
+                    throw new IllegalStateException("API unavailable");
+                });
 
         AssertionError error = assertThrows(AssertionError.class, registry::close);
 

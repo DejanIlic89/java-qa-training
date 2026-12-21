@@ -22,12 +22,20 @@ public final class RequestSpecFactory {
         return new RequestSpecBuilder()
                 .setBaseUri(config.baseUrl())
                 .setAccept(ContentType.JSON)
-                .setConfig(RestAssuredConfig.config()
-                        .objectMapperConfig(ObjectMapperConfig.objectMapperConfig()
-                                .defaultObjectMapperType(ObjectMapperType.JACKSON_2))
-                        .httpClient(HttpClientConfig.httpClientConfig()
-                                .setParam("http.connection.timeout", config.connectionTimeout())
-                                .setParam("http.socket.timeout", config.readTimeout())))
+                .setConfig(
+                        RestAssuredConfig.config()
+                                .objectMapperConfig(
+                                        ObjectMapperConfig.objectMapperConfig()
+                                                .defaultObjectMapperType(
+                                                        ObjectMapperType.JACKSON_2))
+                                .httpClient(
+                                        HttpClientConfig.httpClientConfig()
+                                                .setParam(
+                                                        "http.connection.timeout",
+                                                        config.connectionTimeout())
+                                                .setParam(
+                                                        "http.socket.timeout",
+                                                        config.readTimeout())))
                 .addFilter(HttpReportingFilters.create())
                 .build();
     }

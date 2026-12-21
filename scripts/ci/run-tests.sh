@@ -7,6 +7,7 @@ SUITE="${2:?Missing test suite}"
 SHARD_INDEX="${3:-1}"
 SHARD_COUNT="${4:-1}"
 RETRIES="${5:-0}"
+TEST_TYPE="${TEST_TYPE:-API}"
 
 case "$SHARD_COUNT" in
     1|2|4|8) ;;
@@ -62,30 +63,41 @@ case "$WORKERS" in
         ;;
 esac
 
-case "$SUITE" in
-    full)
+case "$TEST_TYPE:$SUITE" in
+    API:full)
+        groups="(api | framework) & !ui"
         ;;
-    regression)
-        args+=("-Dgroups=api")
+    API:regression)
+        groups="api & !ui"
         ;;
-    smoke)
-        args+=("-Dgroups=api & smoke")
+    API:smoke)
+        groups="api & smoke & !ui"
         ;;
-    books)
-        args+=("-Dgroups=api & books")
+    API:books)
+        groups="api & books & !ui"
         ;;
-    invoices)
-        args+=("-Dgroups=api & invoices")
+    API:invoices)
+        groups="api & invoices & !ui"
         ;;
-    framework)
-        args+=("-Dgroups=framework")
+    API:framework)
+        groups="framework & !ui"
+        ;;
+    UI:full)
+        groups="ui"
+        ;;
+    UI:books)
+        groups="ui & books"
         ;;
     *)
-        echo "Unsupported suite: $SUITE"
+        echo "Unsupported test type/suite: $TEST_TYPE/$SUITE"
         exit 1
         ;;
 esac
 
+args+=("-Dgroups=$groups")
+
+echo "Test type: $TEST_TYPE"
+echo "Groups: $groups"
 echo "Suite: $SUITE"
 echo "Workers: $WORKERS"
 echo "Shard: $SHARD_INDEX/$SHARD_COUNT"

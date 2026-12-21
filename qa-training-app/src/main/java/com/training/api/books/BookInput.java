@@ -8,8 +8,5 @@ import java.math.BigDecimal;
 
 public record BookInput(
         @NotBlank String title,
-
         @NotBlank String author,
-
-        @NotNull @DecimalMin("0.01") @Digits(integer = 17, fraction = 2)
-        BigDecimal price) {}
+        @NotNull @DecimalMin("0.01") @Digits(integer = 17, fraction = 2) BigDecimal price) {}

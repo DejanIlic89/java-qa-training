@@ -6,17 +6,30 @@ shopt -s nullglob
 RESULTS_DIR="${1:?Missing results directory}"
 SHARD_COUNT="${2:?Missing shard count}"
 MANIFEST="${3:?Missing manifest path}"
+TEST_TYPE="${TEST_TYPE:-API}"
+
+case "$TEST_TYPE" in
+    API|UI) ;;
+    *)
+        echo "Unsupported test type: $TEST_TYPE"
+        exit 1
+        ;;
+esac
+
+ARTIFACT_PREFIX="${TEST_TYPE,,}-test-diagnostics"
 
 : > "$MANIFEST"
 
 total=0
+
+echo "Validating $TEST_TYPE shard results"
 
 for ((shard=1; shard<=SHARD_COUNT; shard++)); do
 
     latest_dir=""
     latest_attempt=0
 
-    for dir in "$RESULTS_DIR/api-test-diagnostics-shard-$shard-attempt-"*; do
+    for dir in "$RESULTS_DIR/$ARTIFACT_PREFIX-shard-$shard-attempt-"*; do
 
         [[ -d "$dir" ]] || continue
 
@@ -64,9 +77,13 @@ for ((shard=1; shard<=SHARD_COUNT; shard++)); do
         --argjson index "$shard" \
         --argjson count "$SHARD_COUNT" \
         --arg runId "$GITHUB_RUN_ID" \
+        --arg testType "$TEST_TYPE" \
+        --argjson attempt "$latest_attempt" \
         '.shardIndex == $index
          and .shardCount == $count
-         and .runId == $runId' \
+         and .runId == $runId
+         and (.testType // "API") == $testType
+         and .runAttempt == $attempt' \
         "$metadata" > /dev/null
 
     count=$(find "$latest_dir" \
@@ -78,6 +95,7 @@ for ((shard=1; shard<=SHARD_COUNT; shard++)); do
     total=$((total + count))
 
     printf '%s\n' "$latest_dir" >> "$MANIFEST"
+
 done
 
 echo "Total Allure test results: $total"
@@ -87,4 +105,4 @@ if (( total == 0 )); then
     exit 1
 fi
 
-echo "Shard validation successful."
+echo "$TEST_TYPE shard validation successful."

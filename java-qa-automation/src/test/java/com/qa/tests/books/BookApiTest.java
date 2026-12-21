@@ -49,30 +49,34 @@ public class BookApiTest {
                 "Delete book " + created.id(),
                 () -> app.books().deleteBook(created.id()).then().statusCode(204));
 
-        Allure.step("Verify created book matches request", () -> {
-            BookAssertions.matches(created, request);
-        });
+        Allure.step(
+                "Verify created book matches request",
+                () -> {
+                    BookAssertions.matches(created, request);
+                });
 
-        BookResponse retrieved = app.books()
-                .getBook(created.id())
-                .then()
-                .spec(ResponseSpecs.json(200))
-                .body(matchesJsonSchemaInClasspath("schemas/book.json"))
-                .extract()
-                .as(BookResponse.class);
+        BookResponse retrieved =
+                app.books()
+                        .getBook(created.id())
+                        .then()
+                        .spec(ResponseSpecs.json(200))
+                        .body(matchesJsonSchemaInClasspath("schemas/book.json"))
+                        .extract()
+                        .as(BookResponse.class);
 
         assertEquals(created.id(), retrieved.id());
 
         BookAssertions.matches(retrieved, request);
 
-        assertTrue(app.books()
-                .getBooks()
-                .then()
-                .statusCode(200)
-                .extract()
-                .jsonPath()
-                .getList("id", Long.class)
-                .contains(created.id()));
+        assertTrue(
+                app.books()
+                        .getBooks()
+                        .then()
+                        .statusCode(200)
+                        .extract()
+                        .jsonPath()
+                        .getList("id", Long.class)
+                        .contains(created.id()));
     }
 
     @Test
