@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.qa.sharding.ShardFilter;
+import com.qa.execution.platform.sharding.ShardFilter;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -19,13 +19,14 @@ import org.junit.platform.engine.support.descriptor.AbstractTestDescriptor;
 class ShardFilterTest {
 
     private static final UniqueId JUPITER_CLASS =
-            UniqueId.forEngine("junit-jupiter").append("class", "com.qa.tests.books.BookApiTest");
+            UniqueId.forEngine("junit-jupiter")
+                    .append("class", "com.qa.tests.api.books.BookApiTest");
 
     private static final UniqueId CUCUMBER_FEATURE =
             UniqueId.forEngine("junit-platform-suite")
-                    .append("suite", "com.qa.runners.RunCucumberTest")
+                    .append("suite", "com.qa.bdd.runners.RunCucumberTest")
                     .append("engine", "cucumber")
-                    .append("feature", "classpath:features/books.feature");
+                    .append("feature", "classpath:features/api/books.feature");
 
     @Test
     void shouldIncludeTestsWhenShardingIsDisabled() {

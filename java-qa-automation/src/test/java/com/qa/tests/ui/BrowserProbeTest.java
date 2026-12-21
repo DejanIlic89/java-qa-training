@@ -4,7 +4,7 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
 import static org.junit.jupiter.api.Assertions.assertSame;
 
 import com.microsoft.playwright.Page;
-import com.qa.extensions.BrowserSessionExtension;
+import com.qa.execution.jupiter.extensions.BrowserSessionExtension;
 import com.qa.ui.browser.BrowserSession;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.extension.ExtendWith;

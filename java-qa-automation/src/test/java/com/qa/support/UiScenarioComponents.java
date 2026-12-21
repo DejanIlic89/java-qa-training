@@ -1,7 +1,7 @@
 package com.qa.support;
 
-import com.qa.cleanup.CleanupRegistry;
-import com.qa.config.ConfigLoader;
+import com.qa.core.cleanup.CleanupRegistry;
+import com.qa.core.config.ConfigLoader;
 import com.qa.ui.browser.BrowserSession;
 import com.qa.ui.pages.BookstorePage;
 

@@ -1,1 +1,1 @@
-com.qa.reporting.AllureEnvironmentListener
+com.qa.execution.platform.reporting.AllureEnvironmentListener

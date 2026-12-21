@@ -4,7 +4,7 @@ import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Response;
 import com.microsoft.playwright.options.AriaRole;
-import com.qa.models.request.BookRequest;
+import com.qa.api.models.request.BookRequest;
 import java.net.URI;
 
 public final class BookstorePage {

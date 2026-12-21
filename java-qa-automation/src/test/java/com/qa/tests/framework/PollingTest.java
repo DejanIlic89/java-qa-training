@@ -8,8 +8,8 @@ import static org.awaitility.Awaitility.await;
 import static org.hamcrest.Matchers.equalTo;
 
 import com.github.tomakehurst.wiremock.WireMockServer;
-import com.qa.config.EnvironmentConfig;
-import com.qa.specifications.RequestSpecFactory;
+import com.qa.api.specifications.RequestSpecFactory;
+import com.qa.core.config.EnvironmentConfig;
 import java.time.Duration;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;

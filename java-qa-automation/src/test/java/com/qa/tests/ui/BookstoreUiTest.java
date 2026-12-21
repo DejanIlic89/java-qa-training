@@ -2,12 +2,12 @@ package com.qa.tests.ui;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 
-import com.qa.cleanup.CleanupRegistry;
-import com.qa.extensions.BrowserSessionExtension;
-import com.qa.extensions.CleanupRegistryExtension;
-import com.qa.extensions.FrameworkComponentsExtension;
-import com.qa.models.request.BookRequest;
-import com.qa.models.response.BookResponse;
+import com.qa.api.models.request.BookRequest;
+import com.qa.api.models.response.BookResponse;
+import com.qa.core.cleanup.CleanupRegistry;
+import com.qa.execution.jupiter.extensions.BrowserSessionExtension;
+import com.qa.execution.jupiter.extensions.CleanupRegistryExtension;
+import com.qa.execution.jupiter.extensions.FrameworkComponentsExtension;
 import com.qa.support.FrameworkComponents;
 import com.qa.testdata.BookData;
 import com.qa.ui.browser.BrowserSession;
