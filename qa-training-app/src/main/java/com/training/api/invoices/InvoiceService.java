@@ -35,14 +35,15 @@ public class InvoiceService {
     public Invoice create(InvoiceInput input) {
         validDate(input.invoiceDate());
         long id = ids.incrementAndGet();
-        Invoice i = new Invoice(
-                id,
-                input.contactId() == null ? 12345L : input.contactId(),
-                input.invoiceDate(),
-                input.positions(),
-                input.total(),
-                input.currency(),
-                input.email());
+        Invoice i =
+                new Invoice(
+                        id,
+                        input.contactId() == null ? 12345L : input.contactId(),
+                        input.invoiceDate(),
+                        input.positions(),
+                        input.total(),
+                        input.currency(),
+                        input.email());
         data.put(id, i);
         return i;
     }
@@ -55,27 +56,45 @@ public class InvoiceService {
 
     public Invoice patch(long id, JsonNode patch) {
         if (!patch.isObject() || patch.isEmpty()) throw bad("Expected non-empty object");
-        patch.fieldNames().forEachRemaining(k -> {
-            if (!java.util.Set.of("total", "currency", "invoice_date").contains(k))
-                throw bad("Unsupported field: " + k);
-        });
-        return data.compute(id, (key, old) -> {
-            if (old == null) throw missing();
-            if (patch.has("total")
-                    && (!patch.get("total").isNumber()
-                            || patch.get("total").decimalValue().signum() <= 0)) throw bad("Invalid total");
-            if (patch.has("currency")
-                    && (!patch.get("currency").isTextual()
-                            || !patch.get("currency").asText().matches("[A-Z]{3}"))) throw bad("Invalid currency");
-            if (patch.has("invoice_date")) {
-                if (!patch.get("invoice_date").isTextual()) throw bad("Invalid date");
-                validDate(patch.get("invoice_date").asText());
-            }
-            BigDecimal total = patch.has("total") ? patch.get("total").decimalValue() : old.total();
-            String currency = patch.has("currency") ? patch.get("currency").asText() : old.currency();
-            String date = patch.has("invoice_date") ? patch.get("invoice_date").asText() : old.invoiceDate();
-            return new Invoice(id, old.contactId(), date, old.positions(), total, currency, old.email());
-        });
+        patch.fieldNames()
+                .forEachRemaining(
+                        k -> {
+                            if (!java.util.Set.of("total", "currency", "invoice_date").contains(k))
+                                throw bad("Unsupported field: " + k);
+                        });
+        return data.compute(
+                id,
+                (key, old) -> {
+                    if (old == null) throw missing();
+                    if (patch.has("total")
+                            && (!patch.get("total").isNumber()
+                                    || patch.get("total").decimalValue().signum() <= 0))
+                        throw bad("Invalid total");
+                    if (patch.has("currency")
+                            && (!patch.get("currency").isTextual()
+                                    || !patch.get("currency").asText().matches("[A-Z]{3}")))
+                        throw bad("Invalid currency");
+                    if (patch.has("invoice_date")) {
+                        if (!patch.get("invoice_date").isTextual()) throw bad("Invalid date");
+                        validDate(patch.get("invoice_date").asText());
+                    }
+                    BigDecimal total =
+                            patch.has("total") ? patch.get("total").decimalValue() : old.total();
+                    String currency =
+                            patch.has("currency") ? patch.get("currency").asText() : old.currency();
+                    String date =
+                            patch.has("invoice_date")
+                                    ? patch.get("invoice_date").asText()
+                                    : old.invoiceDate();
+                    return new Invoice(
+                            id,
+                            old.contactId(),
+                            date,
+                            old.positions(),
+                            total,
+                            currency,
+                            old.email());
+                });
     }
 
     public void delete(long id) {
