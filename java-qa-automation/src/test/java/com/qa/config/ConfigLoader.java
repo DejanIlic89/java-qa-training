@@ -100,13 +100,22 @@ public final class ConfigLoader {
                                 properties.getProperty("ui.viewport.height"),
                                 "720"));
 
+        boolean videoEnabled =
+                parseBoolean(
+                        first(
+                                System.getProperty("ui.video.enabled"),
+                                System.getenv("UI_VIDEO_ENABLED"),
+                                properties.getProperty("ui.video.enabled"),
+                                "false"));
+
         return new UiConfig(
                 baseUrl,
                 BrowserEngine.valueOf(browser.trim().toUpperCase(Locale.ROOT)),
                 headless,
                 timeout,
                 viewportWidth,
-                viewportHeight);
+                viewportHeight,
+                videoEnabled);
     }
 
     private static Properties loadProperties(String env) {

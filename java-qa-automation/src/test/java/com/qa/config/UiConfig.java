@@ -8,7 +8,8 @@ public record UiConfig(
         boolean headless,
         int timeout,
         int viewportWidth,
-        int viewportHeight) {
+        int viewportHeight,
+        boolean videoEnabled) {
 
     public UiConfig {
 
@@ -23,6 +24,17 @@ public record UiConfig(
         if (viewportWidth <= 0 || viewportHeight <= 0) {
             throw new IllegalArgumentException("Viewport dimensions must be positive");
         }
+    }
+
+    public UiConfig(
+            String baseUrl,
+            BrowserEngine browser,
+            boolean headless,
+            int timeout,
+            int viewportWidth,
+            int viewportHeight) {
+
+        this(baseUrl, browser, headless, timeout, viewportWidth, viewportHeight, false);
     }
 
     public enum BrowserEngine {

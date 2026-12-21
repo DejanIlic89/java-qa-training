@@ -11,7 +11,7 @@ public class CleanupHooks {
         this.cleanup = cleanup;
     }
 
-    @After
+    @After(order = 0)
     public void cleanTestData() {
         cleanup.close();
     }
