@@ -68,6 +68,7 @@ env:
   SUITE: ${{ inputs.suite || 'full' }}
   SHARD_COUNT: ${{ inputs.shards || '1' }}
   TEST_RETRIES: ${{ inputs.retries || '0' }}
+  TEST_TYPE: API
 
 jobs:
   api-tests:
@@ -127,7 +128,7 @@ jobs:
       - name: Run API automation tests
         id: run_tests
         run: |
-          bash ../scripts/ci/run-api-tests.sh \
+          bash ../scripts/ci/run-tests.sh \
             "$WORKERS" \
             "$SUITE" \
             "$SHARD_INDEX" \

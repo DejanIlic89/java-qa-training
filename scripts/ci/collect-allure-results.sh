@@ -67,7 +67,7 @@ jq -n \
     --argjson buildOrder "$GITHUB_RUN_NUMBER" \
     --arg buildName "Run #$GITHUB_RUN_NUMBER - Attempt $GITHUB_RUN_ATTEMPT" \
     --arg buildUrl "$RUN_URL" \
-    --arg reportName "API Automation - $SUITE" \
+    --arg reportName "${TEST_TYPE:-API} Automation - $SUITE" \
     '{
         name: "GitHub Actions",
         type: "github",
@@ -80,6 +80,7 @@ jq -n \
 printf '%s\n' \
     "Test.Environment=$TEST_ENV" \
     "Test.Suite=$SUITE" \
+    "Test.Type=${TEST_TYPE:-API}" \
     "Test.Retries=$TEST_RETRIES" \
     "Shard.Count=$SHARD_COUNT" \
     "Workers.Per.Runner=$WORKERS" \
