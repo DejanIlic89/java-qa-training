@@ -1,22 +1,29 @@
-# Homework 1 — proposed high-level design (practice)
+# Framework architecture
 
-TestNG/Cucumber → workflow (optional) → API client → RequestSpecFactory → REST Assured → Bookstore API.
+```
+Jupiter tests ─┐
+               ├─> workflows (optional) -> API clients -> RequestSpecFactory -> REST Assured -> application
+Cucumber steps ┘            └────────────> UI page objects -> BrowserSession -> Playwright -> application
+```
 
-ConfigLoader loads JVM properties, environment variables and classpath properties into a validated immutable record.
-Constructor injection connects stateless clients and fresh request specifications. DTO records use Jackson for
-serialization/deserialization. Tests own business assertions; workflow helpers assert expected successful setup
-operations. Raw client methods return responses for negative tests as well.
+## Layers (`com.qa`)
+- **`core`**: `ConfigLoader` resolves JVM properties, environment variables and classpath properties into immutable config records (`EnvironmentConfig`, `UiConfig`). `CleanupRegistry` runs registered cleanup actions in reverse order and keeps going if one fails.
+- **`api`**: stateless clients receive a fresh request specification. DTO records use Jackson. Raw client methods return responses, so negative tests can assert on them. Workflows assert only that setup operations succeeded; business assertions stay in tests. `HttpReportingFilters` attaches API diagnostics to Allure.
+- **`ui`**: `BrowserSession` owns one Playwright instance, browser, context and page. It captures screenshots, traces and optional videos for failures. Page objects (`BookstorePage`) wrap locators and actions. UI code reuses the API request DTOs for test data.
+- **`support`**: composition root (`FrameworkComponents`, `UiScenarioComponents`). Constructor injection wires everything; nothing here depends on a test engine.
+- **`execution`**: engine integration only. Jupiter extensions create components and cleanup per test, using the per-test Store. Launcher integrations are loaded through `META-INF/services`: `ShardFilter` (a `PostDiscoveryFilter`) and `AllureEnvironmentListener` (a `TestExecutionListener`).
+- **`bdd`**: Cucumber glue (`steps`, `hooks`), `ScenarioContext` for scenario state, and `RunCucumberTest`, a JUnit Platform suite that selects the `features` package. PicoContainer creates one container per scenario, so state is never shared between scenarios.
+- **`tests`**: direct Jupiter tests in `api` (`books`, `invoices`), `ui` and `framework`.
 
-Required scope: GET /books, GET /books/{id}, POST /books. Scenario: POST valid book, extract generated ID, GET that ID,
-validate all fields and numeric price. Assert status and response schema. Keep the scenario in one test with local state
-and unique data. Negative cases and data-driven checks are useful extensions. DELETE is a training-only cleanup
-extension.
+## Isolation and scale
+- Every test creates unique data and registers its own cleanup. No mutable state, Playwright handle or request/response is shared across threads.
+- Tags (`api`, `ui`, `framework`) keep the workflows separate. Hybrid API/UI scenarios live in `features/ui` and carry the `ui` tag.
+- **Parallelism:** the `parallel` Maven profile switches on Jupiter and Cucumber parallel execution with `-Dworkers=N`.
+- **Sharding:** `ShardFilter` hashes the class name for Jupiter tests (so all methods of a class stay together) and the scenario identity for Cucumber. Renaming or moving a class or feature file therefore changes which shard runs it.
+- **Retries:** Surefire reruns failures (`rerunFailingTestsCount`); `failOnFlakeCount` turns a pass-on-retry into a failed build.
+- **Allure:** results from all shards and run attempts are aggregated in CI (`scripts/ci/collect-allure-results.sh`). History IDs derive from the class name or feature path plus the test name, so moving tests resets their history once.
 
-Scale: TestNG method parallelism, independent data, no mutable global request/response state; Factory for multiple test
-object configurations; Cucumber PicoContainer for scenario-scoped state. Future CI: independent shards, duration-based
-balancing, raw result aggregation with completeness checks, selective reruns. Don't add these to the timed deliverable
-unless necessary.
-
-Assumptions: POST returns 201 and generated id, GET returns 200, missing id 404, invalid input 400, price positive with
-two decimal places, list is a JSON array, no auth in training. Confirm actual contract before execution. The local
-Spring Boot implementation is not an official bexio service.
+## Demo application contract (assumptions)
+- Books: `GET /books`, `GET /books/{id}`, `POST /books`, plus `DELETE` for cleanup. Invoices: create, read, patch and delete.
+- POST returns 201 with a generated id, GET returns 200, a missing id returns 404, invalid input returns 400, and the price is positive with two decimal places.
+- No authentication. The local Spring Boot application is a training service, not an official one. Confirm the real contract before testing anything else.
