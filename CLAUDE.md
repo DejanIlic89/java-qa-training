@@ -7,7 +7,7 @@
 - Use the repository's existing dependency versions, conventions and scripts. Do not introduce dependencies or modules without approval.
 
 ## Architecture
-Target package layout under `java-qa-automation/src/test/java/com/qa`:
+Package layout under `java-qa-automation/src/test/java/com/qa`:
 - `core/config`, `core/cleanup`: engine-independent configuration and resource cleanup.
 - `api/{clients,models,specifications,filters,assertions,workflows}`: REST API components.
 - `ui/{browser,pages}`: Playwright and Page Objects.
@@ -15,9 +15,9 @@ Target package layout under `java-qa-automation/src/test/java/com/qa`:
 - `bdd/{context,hooks,steps,runners}`: Cucumber integration and scenario state.
 - `support`: composition root and component wiring.
 - `testdata`: shared test data builders.
-- `tests/{api,ui,framework}`: direct Jupiter tests.
+- `tests/{api,ui,framework}`: direct Jupiter tests; API tests are grouped by domain in `tests/api/books` and `tests/api/invoices`.
 
-Resources: `features/{api,ui}`, `config`, `schemas`, `META-INF/services`. Keep engine configuration and Allure configuration at the resources root. The current layout may differ until the refactor is complete.
+Resources: `features/{api,ui}`, `config`, `schemas`, `META-INF/services`. Keep engine configuration and Allure configuration at the resources root.
 
 ## Non-negotiable conventions
 - Prefer composition and constructor injection; keep API/UI components independent of test engines.

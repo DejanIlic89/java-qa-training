@@ -1,8 +1,8 @@
 package com.qa.ui.browser;
 
 import com.microsoft.playwright.*;
-import com.qa.cleanup.CleanupRegistry;
-import com.qa.config.UiConfig;
+import com.qa.core.cleanup.CleanupRegistry;
+import com.qa.core.config.UiConfig;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;

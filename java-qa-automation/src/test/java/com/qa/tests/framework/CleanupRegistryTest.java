@@ -3,7 +3,7 @@ package com.qa.tests.framework;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import com.qa.cleanup.CleanupRegistry;
+import com.qa.core.cleanup.CleanupRegistry;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Tag;

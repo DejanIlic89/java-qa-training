@@ -2,8 +2,8 @@ package com.qa.tests.framework;
 
 import static org.junit.jupiter.api.Assertions.assertSame;
 
-import com.qa.cleanup.CleanupRegistry;
-import com.qa.extensions.CleanupRegistryExtension;
+import com.qa.core.cleanup.CleanupRegistry;
+import com.qa.execution.jupiter.extensions.CleanupRegistryExtension;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
 

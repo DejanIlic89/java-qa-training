@@ -1,6 +1,6 @@
 package com.qa.testdata;
 
-import com.qa.models.request.InvoiceRequest;
+import com.qa.api.models.request.InvoiceRequest;
 import java.math.BigDecimal;
 import java.util.List;
 
