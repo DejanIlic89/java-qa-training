@@ -13,6 +13,6 @@ public final class BookstoreNavigationSteps {
 
     @Given("the bookstore page is open")
     public void openBookstore() {
-        ui.bookstore().open(ui.browser().config().baseUrl());
+        ui.bookstore().open();
     }
 }

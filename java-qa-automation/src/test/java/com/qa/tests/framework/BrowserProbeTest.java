@@ -1,18 +1,15 @@
-package com.qa.tests.ui;
+package com.qa.tests.framework;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
 import com.microsoft.playwright.Page;
-import com.qa.execution.jupiter.extensions.BrowserSessionExtension;
+import com.qa.execution.jupiter.annotations.UiTest;
 import com.qa.ui.browser.BrowserSession;
-import org.junit.jupiter.api.Tag;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
-@Tag("ui")
-@ExtendWith(BrowserSessionExtension.class)
+@UiTest
 public class BrowserProbeTest {
 
     @ParameterizedTest

@@ -5,52 +5,33 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
 import com.qa.api.models.request.BookRequest;
 import com.qa.api.models.response.BookResponse;
 import com.qa.core.cleanup.CleanupRegistry;
-import com.qa.execution.jupiter.extensions.BrowserSessionExtension;
-import com.qa.execution.jupiter.extensions.CleanupRegistryExtension;
-import com.qa.execution.jupiter.extensions.FrameworkComponentsExtension;
+import com.qa.execution.jupiter.annotations.UiTest;
 import com.qa.support.FrameworkComponents;
 import com.qa.testdata.BookData;
-import com.qa.ui.browser.BrowserSession;
 import com.qa.ui.pages.BookstorePage;
+import com.qa.ui.pages.UiPages;
 import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 
-@Tag("ui")
-@ExtendWith({
-    FrameworkComponentsExtension.class,
-    CleanupRegistryExtension.class,
-    BrowserSessionExtension.class
-})
+@UiTest
 public class BookstoreUiTest {
-
-    private final FrameworkComponents app;
-
-    public BookstoreUiTest(FrameworkComponents app) {
-        this.app = app;
-    }
 
     @Test
     @DisplayName("Book created through API is visible in the bookstore")
-    void shouldDisplayBookCreatedThroughApi(BrowserSession browser, CleanupRegistry cleanup) {
+    void shouldDisplayBookCreatedThroughApi(
+            FrameworkComponents app, UiPages pages, CleanupRegistry cleanup) {
 
         BookRequest request = BookData.valid();
-
         BookResponse created = app.bookWorkflow().createValidBook(request);
 
         cleanup.register(
                 "Delete book " + created.id(),
                 () -> app.books().deleteBook(created.id()).then().statusCode(204));
 
-        BookstorePage bookstore = new BookstorePage(browser.page());
-
-        bookstore.open(browser.config().baseUrl());
+        BookstorePage bookstore = pages.bookstore().open();
 
         assertThat(bookstore.bookRow(created.id())).isVisible();
-
         assertThat(bookstore.bookRow(created.id())).containsText(request.title());
-
         assertThat(bookstore.bookRow(created.id())).containsText(request.author());
     }
 }

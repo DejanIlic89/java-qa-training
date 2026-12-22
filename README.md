@@ -71,7 +71,7 @@ UI tests need Chromium installed once per machine: `task browsers`, or
 ```powershell
 ./mvnw.cmd exec:java "-Dexec.mainClass=com.microsoft.playwright.CLI" "-Dexec.classpathScope=test" "-Dexec.args=install chromium"
 ```
-UI tests run headless by default. On failure they attach a screenshot and a Playwright trace (a video if `ui.video.enabled=true`).
+UI tests run headless by default. UI test classes use `@UiTest` and receive `UiPages` as a method parameter (`pages.bookstore().open()`); navigation is relative to the context `baseURL`, so a base URL with a path prefix works. On failure they attach a screenshot and a Playwright trace (a video if `ui.video.enabled=true`).
 
 ## Reports
 - Allure raw results: `target/allure-results`. After a run: `./mvnw.cmd allure:report` (static report) or `allure:serve` (opens a browser).
@@ -98,8 +98,8 @@ Under `java-qa-automation/src/test/java/com/qa`:
 |---|---|
 | `core/{config,cleanup}` | Configuration loading and LIFO `CleanupRegistry`, independent of any test engine |
 | `api/{clients,models,specifications,filters,assertions,workflows}` | REST API building blocks |
-| `ui/{browser,pages}` | Playwright `BrowserSession` and page objects |
-| `execution/jupiter/extensions` | Jupiter extensions that create per-test components, browser and cleanup |
+| `ui/{browser,pages}` | Playwright `BrowserSession` (sets the context `baseURL`), page objects and `UiPages`, which creates them lazily |
+| `execution/jupiter/{annotations,extensions}` | `@ApiTest` / `@UiTest` composed annotations and the parameter resolvers behind them (`FrameworkComponents`, `CleanupRegistry`, `BrowserSession`, `UiPages`) |
 | `execution/platform/{sharding,reporting}` | Launcher integrations registered through `META-INF/services` (`ShardFilter`, `AllureEnvironmentListener`) |
 | `bdd/{context,hooks,steps,runners}` | Cucumber glue, scenario state (PicoContainer, one per scenario) and the suite runner |
 | `support` | Composition root that wires clients, workflows and UI components |

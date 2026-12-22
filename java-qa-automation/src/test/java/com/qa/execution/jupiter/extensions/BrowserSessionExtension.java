@@ -35,10 +35,15 @@ public final class BrowserSessionExtension implements ParameterResolver, AfterEa
     public Object resolveParameter(
             ParameterContext parameterContext, ExtensionContext extensionContext) {
 
-        CleanupRegistry cleanup = CleanupRegistryExtension.getOrCreate(extensionContext);
+        return getOrCreate(extensionContext);
+    }
 
-        return extensionContext
-                .getStore(NAMESPACE)
+    // Only for parameter resolution. Teardown (afterEach) must never create a session.
+    static BrowserSession getOrCreate(ExtensionContext context) {
+
+        CleanupRegistry cleanup = CleanupRegistryExtension.getOrCreate(context);
+
+        return context.getStore(NAMESPACE)
                 .computeIfAbsent(
                         BrowserSession.class,
                         key -> new BrowserSession(cleanup, ConfigLoader.load().ui()),

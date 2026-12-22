@@ -9,8 +9,7 @@ import com.qa.api.models.request.BookRequest;
 import com.qa.api.models.response.BookResponse;
 import com.qa.api.specifications.ResponseSpecs;
 import com.qa.core.cleanup.CleanupRegistry;
-import com.qa.execution.jupiter.extensions.CleanupRegistryExtension;
-import com.qa.execution.jupiter.extensions.FrameworkComponentsExtension;
+import com.qa.execution.jupiter.annotations.ApiTest;
 import com.qa.support.FrameworkComponents;
 import com.qa.testdata.BookData;
 import io.qameta.allure.Allure;
@@ -20,27 +19,19 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
-@Tag("api")
+@ApiTest
 @Tag("books")
 @Feature("Book management")
-@ExtendWith({FrameworkComponentsExtension.class, CleanupRegistryExtension.class})
 public class BookApiTest {
-
-    private final FrameworkComponents app;
-
-    public BookApiTest(FrameworkComponents app) {
-        this.app = app;
-    }
 
     @Test
     @Tag("smoke")
     @DisplayName("Create and retrieve a book")
-    void shouldCreateAndRetrieveBook(CleanupRegistry cleanup) {
+    void shouldCreateAndRetrieveBook(FrameworkComponents app, CleanupRegistry cleanup) {
         BookRequest request = BookData.valid();
 
         BookResponse created = app.bookWorkflow().createValidBook(request);
@@ -80,7 +71,7 @@ public class BookApiTest {
     }
 
     @Test
-    void shouldReturnNotFound() {
+    void shouldReturnNotFound(FrameworkComponents app) {
         app.books().getBook(-1).then().statusCode(404);
     }
 
@@ -94,7 +85,7 @@ public class BookApiTest {
 
     @ParameterizedTest
     @MethodSource("invalidBooks")
-    void shouldRejectInvalidBook(BookRequest input, int status) {
+    void shouldRejectInvalidBook(BookRequest input, int status, FrameworkComponents app) {
         app.books().createBook(input).then().statusCode(status);
     }
 }

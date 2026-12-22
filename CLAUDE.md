@@ -10,8 +10,8 @@
 Package layout under `java-qa-automation/src/test/java/com/qa`:
 - `core/config`, `core/cleanup`: engine-independent configuration and resource cleanup.
 - `api/{clients,models,specifications,filters,assertions,workflows}`: REST API components.
-- `ui/{browser,pages}`: Playwright and Page Objects.
-- `execution/jupiter/extensions`, `execution/platform/{sharding,reporting}`: engine and launcher integrations.
+- `ui/{browser,pages}`: Playwright `BrowserSession` and Page Objects. `UiPages` creates Page Objects lazily from the session's Page and is shared by Jupiter and Cucumber.
+- `execution/jupiter/{annotations,extensions}`, `execution/platform/{sharding,reporting}`: engine and launcher integrations. `@ApiTest` (tag `api`) and `@UiTest` (tag `ui`) register the Jupiter extensions; framework tests use `@Tag("framework")` and are not API tests.
 - `bdd/{context,hooks,steps,runners}`: Cucumber integration and scenario state.
 - `support`: composition root and component wiring.
 - `testdata`: shared test data builders.
@@ -20,7 +20,7 @@ Package layout under `java-qa-automation/src/test/java/com/qa`:
 Resources: `features/{api,ui}`, `config`, `schemas`, `META-INF/services`. Keep engine configuration and Allure configuration at the resources root.
 
 ## Non-negotiable conventions
-- Prefer composition and constructor injection; keep API/UI components independent of test engines.
+- Prefer composition and constructor injection; keep API/UI components independent of test engines. Jupiter tests receive `FrameworkComponents`, `UiPages`, `BrowserSession` and `CleanupRegistry` as test method parameters (after any source-provided arguments), resolved lazily from the per-test Store; Cucumber steps use PicoContainer constructor injection. `BrowserSessionExtension.afterEach` must never create a session. Playwright `baseURL` is set on the BrowserContext and Page Objects navigate with relative URLs.
 - Preserve per-test Jupiter Store scope and per-scenario PicoContainer scope. Do not share mutable test state or Playwright handles across threads; avoid static mutable state and ThreadLocal unless justified.
 - Preserve CleanupRegistry LIFO cleanup, browser isolation, failure screenshots/traces/videos, API diagnostics and retry behavior.
 - Use unique test data and independent cleanup. Preserve existing test names, assertions, tags and coverage.

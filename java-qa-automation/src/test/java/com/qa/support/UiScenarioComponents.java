@@ -4,15 +4,17 @@ import com.qa.core.cleanup.CleanupRegistry;
 import com.qa.core.config.ConfigLoader;
 import com.qa.ui.browser.BrowserSession;
 import com.qa.ui.pages.BookstorePage;
+import com.qa.ui.pages.UiPages;
 
 public final class UiScenarioComponents {
 
     private final BrowserSession browser;
 
-    private BookstorePage bookstore;
+    private final UiPages pages;
 
     public UiScenarioComponents(CleanupRegistry cleanup) {
         this.browser = new BrowserSession(cleanup, ConfigLoader.load().ui());
+        this.pages = new UiPages(browser);
     }
 
     public BrowserSession browser() {
@@ -20,10 +22,6 @@ public final class UiScenarioComponents {
     }
 
     public BookstorePage bookstore() {
-        if (bookstore == null) {
-            bookstore = new BookstorePage(browser.page());
-        }
-
-        return bookstore;
+        return pages.bookstore();
     }
 }
