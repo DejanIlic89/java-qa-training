@@ -57,6 +57,9 @@ public final class BrowserSession {
 
         Browser.NewContextOptions options =
                 new Browser.NewContextOptions()
+                        // Trailing slash keeps a path prefix (http://host/app/) when relative
+                        // URLs such as "bookstore/index.html" are resolved.
+                        .setBaseURL(config.baseUrl() + "/")
                         .setViewportSize(config.viewportWidth(), config.viewportHeight());
 
         if (config.videoEnabled()) {

@@ -44,8 +44,10 @@ public final class BookstorePage {
         this.statusMessage = page.getByRole(AriaRole.STATUS);
     }
 
-    public void open(String baseUrl) {
-        page.navigate(baseUrl + "/bookstore/index.html");
+    public BookstorePage open() {
+        // Relative to the BrowserContext baseURL, without a leading slash to keep a path prefix.
+        page.navigate("bookstore/index.html");
+        return this;
     }
 
     public Response addBook(BookRequest request) {

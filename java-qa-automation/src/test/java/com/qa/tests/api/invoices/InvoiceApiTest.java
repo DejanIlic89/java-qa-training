@@ -6,32 +6,25 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.qa.api.models.response.InvoiceResponse;
 import com.qa.core.cleanup.CleanupRegistry;
-import com.qa.execution.jupiter.extensions.CleanupRegistryExtension;
-import com.qa.execution.jupiter.extensions.FrameworkComponentsExtension;
+import com.qa.execution.jupiter.annotations.ApiTest;
 import com.qa.support.FrameworkComponents;
 import com.qa.testdata.InvoiceData;
 import java.math.BigDecimal;
 import java.util.Map;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
-@Tag("api")
+@ApiTest
 @Tag("invoices")
-@ExtendWith({FrameworkComponentsExtension.class, CleanupRegistryExtension.class})
 public class InvoiceApiTest {
-
-    private final FrameworkComponents app;
-
-    public InvoiceApiTest(FrameworkComponents app) {
-        this.app = app;
-    }
 
     @Tag("smoke")
     @Test
-    void shouldCreateRetrievePatchAndDeleteInvoice(CleanupRegistry cleanup) {
+    void shouldCreateRetrievePatchAndDeleteInvoice(
+            FrameworkComponents app, CleanupRegistry cleanup) {
+
         var request = InvoiceData.withTotal(new BigDecimal("100.00"));
 
         InvoiceResponse created =
@@ -92,7 +85,7 @@ public class InvoiceApiTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"0", "-0.01"})
-    void shouldRejectNonPositiveTotal(String total) {
+    void shouldRejectNonPositiveTotal(String total, FrameworkComponents app) {
         app.invoices().create(InvoiceData.withTotal(new BigDecimal(total))).then().statusCode(400);
     }
 }
